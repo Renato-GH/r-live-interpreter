@@ -1,0 +1,53 @@
+{
+  "fill": {
+    "solid": "srgb:0.98039,0.48235,0.34510,1.00000"
+  },
+  "groups": [
+    {
+      "lighting": "individual",
+      "specular": false,
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      },
+      "shadow": {
+        "kind": "none",
+        "opacity": 0
+      },
+      "blur-material": null,
+      "layers": [
+        {
+          "name": "art",
+          "glass": false,
+          "image-name": "shoebill_final.png",
+          "hidden-specializations": [
+            {
+              "value": false
+            },
+            {
+              "appearance": "tinted",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "mono",
+          "image-name": "shoebill_final_mono.png",
+          "glass": true,
+          "hidden-specializations": [
+            {
+              "value": true
+            },
+            {
+              "appearance": "tinted",
+              "value": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "supported-platforms": {
+    "squares": "shared"
+  }
+}

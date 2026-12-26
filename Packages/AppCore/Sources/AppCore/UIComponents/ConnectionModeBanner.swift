@@ -1,0 +1,204 @@
+import SwiftUI
+
+// MARK: - Connection Mode Banner
+/// 连接模式横幅组件 - 在 WebRTC 模式下提示用户功能限制
+public struct ConnectionModeBanner: View {
+    @EnvironmentObject private var settings: AppSettings
+    @State private var isDismissed = false
+    
+    public init() {}
+    
+    public var body: some View {
+        // 非实时线路不走 WebRTC，AI 音频照常缓存，不提示
+        if settings.isLiveWebRTCAudio && !isDismissed {
+            HStack(spacing: 12) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .foregroundStyle(Color.processing)
+                    .font(.system(size: 16))
+                
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("当前使用 WebRTC 模式")
+                        .font(.callout)
+                        .fontWeight(.medium)
+                    
+                    Text("AI 音频无法缓存，朗读和回放功能受限")
+                        .font(.statusLabel2)
+                        .foregroundStyle(.secondary)
+                }
+                
+                Spacer()
+                
+                Button {
+                    // 导航到设置
+                    NotificationCenter.default.post(name: .appNavigateToSettings, object: nil)
+                } label: {
+                    Text("去设置")
+                        .font(.statusLabel2)
+                        .fontWeight(.medium)
+                }
+                .buttonStyle(.borderless)
+                
+                Button {
+                    isDismissed = true
+                } label: {
+                    Image(systemName: "xmark")
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.horizontal, AppSpacing.md)
+            .padding(.vertical, AppSpacing.ms)
+            .background(Color.processing.opacity(0.1))
+            .background(.thickMaterial)
+            .overlay(
+                Rectangle()
+                    .fill(Color.processing.opacity(0.3))
+                    .frame(height: 1),
+                alignment: .top
+            )
+        }
+    }
+}
+
+// MARK: - Practice Mode WebSocket Recommendation Banner
+/// 陪练员模式 WebSocket 推荐横幅 - 强烈建议使用 WebSocket 模式
+public struct PracticeModeWebSocketBanner: View {
+    public enum Style {
+        case regular
+        case compact
+    }
+
+    @EnvironmentObject private var settings: AppSettings
+    @State private var isDismissed = false
+
+    private let style: Style
+
+    public init(style: Style = .regular) {
+        self.style = style
+    }
+
+    public var body: some View {
+        // 非实时线路不走 WebRTC，AI 音频照常缓存，不提示
+        if settings.isLiveWebRTCAudio && !isDismissed {
+            bannerContent
+            .padding(style == .compact ? 10 : 12)
+            .background(Color.warning.opacity(0.08))
+            .background(.thickMaterial)
+            .overlay(
+                RoundedRectangle(cornerRadius: 8)
+                    .stroke(Color.warning.opacity(0.3), lineWidth: 1)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 8))
+            .padding(.horizontal, AppSpacing.md)
+            .padding(.vertical, style == .compact ? AppSpacing.xs : AppSpacing.sm)
+        }
+    }
+
+    @ViewBuilder
+    private var bannerContent: some View {
+        switch style {
+        case .regular:
+            VStack(spacing: 8) {
+                HStack(spacing: 12) {
+                    Image(systemName: "lightbulb.fill")
+                        .foregroundStyle(Color.warning)
+                        .font(.system(size: 18))
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("建议使用 WebSocket 模式")
+                            .font(.callout)
+                            .fontWeight(.semibold)
+
+                        Text("陪练员模式需要朗读和回放功能，WebSocket 模式支持完整音频缓存")
+                            .font(.statusLabel2)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+
+                    Spacer()
+
+                    dismissButton
+                }
+
+                HStack {
+                    Spacer()
+
+                    switchButton("切换到 WebSocket")
+                }
+            }
+
+        case .compact:
+            HStack(spacing: 10) {
+                Image(systemName: "lightbulb.fill")
+                    .foregroundStyle(Color.warning)
+                    .font(.system(size: 18))
+
+                Text("陪练员在 WebRTC 下无法完整回放，建议切换到 WebSocket")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .layoutPriority(1)
+
+                switchButton("切换")
+
+                dismissButton
+            }
+        }
+    }
+
+    private var dismissButton: some View {
+        Button {
+            isDismissed = true
+        } label: {
+            Image(systemName: "xmark")
+                .foregroundStyle(.secondary)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func switchButton(_ title: String) -> some View {
+        Button {
+            settings.connectionMode = .webSocket
+            isDismissed = true
+        } label: {
+            Label(title, systemImage: "arrow.right.circle")
+                .font(.statusLabel)
+        }
+        .buttonStyle(.borderedProminent)
+        .controlSize(.small)
+    }
+}
+
+// MARK: - Connection Mode Indicator
+/// 连接模式指示器 - 小型状态显示
+public struct ConnectionModeIndicator: View {
+    @EnvironmentObject private var settings: AppSettings
+    
+    public init() {}
+    
+    public var body: some View {
+        HStack(spacing: 6) {
+            Circle()
+                .fill(settings.connectionMode == .webRTC ? Color.processing : Color.brand)
+                .frame(width: 6, height: 6)
+            
+            Text(settings.connectionMode == .webRTC ? "WebRTC" : "WebSocket")
+                .font(.statusLabel2)
+                .foregroundStyle(.secondary)
+            
+            if settings.connectionMode == .webRTC {
+                Image(systemName: "exclamationmark.triangle")
+                    .font(.system(size: 14))
+                    .foregroundStyle(Color.processing)
+            }
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(.secondary.opacity(0.1))
+        .clipShape(Capsule())
+        .help(settings.connectionMode == .webRTC 
+              ? "WebRTC 模式下 AI 音频无法缓存"
+              : "WebSocket 模式支持完整音频缓存")
+    }
+}

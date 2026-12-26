@@ -1,0 +1,45 @@
+.DS_Store
+
+build_errors.log
+.logs/
+
+DerivedData/
+build/
+
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+*.xcuserstate
+
+xcuserdata/
+*.xccheckout
+*.xcscmblueprint
+
+*.moved-aside
+*.xcuserdatad
+
+.swiftpm/
+.build/
+# Packages/ - AppCore local package is tracked
+Package.resolved
+
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Temporary debug logs
+temp/
+.logs/
+
+# IDE settings
+.vscode/
+.idea/
+
+# XcodeBuildMCP configuration
+.xcodebuildmcp/
+
+# Claude Code local config
+.claude/
+
+*.bak
