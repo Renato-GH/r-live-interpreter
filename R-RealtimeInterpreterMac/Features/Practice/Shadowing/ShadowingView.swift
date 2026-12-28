@@ -286,7 +286,7 @@ private struct ShadowingScreen: View {
         Group {
             if let score = viewModel.pronunciationScore {
                 VStack(spacing: AppSpacing.sm) {
-                    Text("Closeness")
+                    Text("Similarity")
                         .font(.callout)
                         .foregroundStyle(.secondary)
 

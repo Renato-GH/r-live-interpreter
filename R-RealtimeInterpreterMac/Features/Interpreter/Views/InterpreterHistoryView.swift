@@ -130,25 +130,26 @@ private struct ConversationRow: View {
             // 消息预览
             let messages = modelContext.previewMessages(forConversation: conversation.id)
             if !messages.isEmpty {
-                VStack(alignment: .leading, spacing: AppSpacing.xs) {
+                // 第一列按最长的标签定宽，中英文都放得下
+                Grid(alignment: .leading, horizontalSpacing: AppSpacing.xs, verticalSpacing: AppSpacing.xs) {
                     ForEach(Array(messages.enumerated()), id: \.element.id) { index, message in
                         if index > 0 {
                             Divider()
                                 .padding(.vertical, 2)
                         }
 
-                        HStack(spacing: AppSpacing.xs) {
+                        GridRow {
                             Text(message.role == .user ? "Original" : "Translation")
                                 .font(.callout)
                                 .foregroundStyle(.secondary)
-                                .frame(width: 36, alignment: .leading)
+                                .fixedSize()
+                                .frame(minWidth: 36, alignment: .leading)
 
                             Text(message.previewText)
                                 .font(.callout)
                                 .foregroundStyle(.primary)
                                 .lineLimit(1)
-
-                            Spacer()
+                                .frame(maxWidth: .infinity, alignment: .leading)
                         }
                     }
 

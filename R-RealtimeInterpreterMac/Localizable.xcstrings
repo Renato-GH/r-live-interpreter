@@ -489,16 +489,6 @@
         }
       }
     },
-    "Closeness" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "接近度"
-          }
-        }
-      }
-    },
     "Connect\nStart Session" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1714,6 +1704,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "静默时长"
+          }
+        }
+      }
+    },
+    "Similarity" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接近度"
           }
         }
       }

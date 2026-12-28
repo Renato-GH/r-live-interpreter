@@ -18,7 +18,7 @@ The Xcode project, targets and app keep their original name, RealtimeInterpreter
 | Realtime Translate | One-way | Always translates into the other person's language. Uses `gpt-realtime-translate` |
 | Non-Realtime | Two-way | Records first, then transcribes, translates and reads the result aloud |
 
-**Speaking practice**, with three modes. If the Realtime Translate route is selected, practice uses the normal Realtime route instead.
+**Practice**, with three modes. If the Realtime Translate route is selected, practice uses the normal Realtime route instead.
 
 - Free talk: open conversation in the language you are learning
 - Roleplay: six scenarios (restaurant, train ticket, hotel, shopping, directions, coffee shop)
