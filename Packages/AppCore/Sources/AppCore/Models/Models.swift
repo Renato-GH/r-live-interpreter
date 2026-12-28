@@ -420,8 +420,18 @@ public enum PracticeScenario: String, Codable, CaseIterable, Identifiable, Senda
         }
     }
 
-    /// 写进角色扮演提示词的场景名，不随界面语言变化
+    /// 写进角色扮演提示词的场景名，和提示词用同一种语言
     var promptName: String {
+        guard Locale.interfaceIsChinese else {
+            switch self {
+            case .restaurant: return "Ordering at a restaurant"
+            case .trainTicket: return "Buying a train ticket"
+            case .hotel: return "Checking in at a hotel"
+            case .shopping: return "Shopping"
+            case .directions: return "Asking for directions"
+            case .coffee: return "At a coffee shop"
+            }
+        }
         switch self {
         case .restaurant: return "餐厅点餐"
         case .trainTicket: return "购买火车票"
@@ -443,6 +453,22 @@ public enum PracticeScenario: String, Codable, CaseIterable, Identifiable, Senda
     // MARK: - Roleplay Configuration
     /// 角色扮演系统指令配置
     public var roleplayInstructions: (role: String, goal: String) {
+        guard Locale.interfaceIsChinese else {
+            switch self {
+            case .restaurant:
+                return (role: "You play the waiter", goal: "help the user order, and confirm preferences, allergies, drinks and how they will pay")
+            case .trainTicket:
+                return (role: "You play the ticket clerk", goal: "help the user buy a ticket, and confirm the date, time, number of passengers, seat preference and whether they need a return ticket")
+            case .hotel:
+                return (role: "You play the receptionist", goal: "check the user in, and confirm the name on the booking, number of nights, ID and whether they want breakfast")
+            case .shopping:
+                return (role: "You play the shop assistant", goal: "help the user choose, and confirm the size, color, price and return policy")
+            case .directions:
+                return (role: "You play a passer-by", goal: "give directions in clear steps, and confirm where the user is now and where they want to go")
+            case .coffee:
+                return (role: "You play the barista", goal: "take the user's order, and confirm the cup size, sweetness, temperature and payment method")
+            }
+        }
         switch self {
         case .restaurant:
             return (role: "你扮演服务员", goal: "帮用户点餐并确认偏好、过敏信息、饮料与结账方式")

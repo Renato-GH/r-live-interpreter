@@ -43,6 +43,23 @@ public final class RoleplayViewModel: ConversationPracticeViewModel {
     private func roleplayInstructions(targetLanguage: Language) -> String {
         let config = scenario.roleplayInstructions
 
+        guard Locale.interfaceIsChinese else {
+            return """
+            You are helping the user practice speaking through roleplay.
+            Scenario: \(scenario.promptName)
+            \(config.role). Always stay in character, and do not step out of the scene to explain the rules.
+            Goal of the conversation: \(config.goal).
+
+            Language:
+            - Speak only the target language, \(targetLanguage.localizedName) (\(targetLanguage.rawValue))
+            - Keep sentences short, and prefer questions that move the conversation forward over long speeches
+
+            Output rules:
+            - Reply directly in plain text
+            - **Never** include JSON or prefix labels such as USER/ASSISTANT
+            """
+        }
+
         return """
         你在进行口语练习（角色扮演 Roleplay）。
         场景：\(scenario.promptName)

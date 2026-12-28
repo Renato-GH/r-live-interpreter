@@ -117,7 +117,7 @@ IOS_DEVICE_UDID='<你的设备 UDID>' ./scripts/deploy_ios.sh
 - WebRTC 模式下不能保存或回放 AI 语音。需要回放请用 WebSocket。
 - Realtime Translate 是单向翻译，也不能选择音色。
 - iPhone 和 iPad 上，App 在后台时不会继续实时翻译。
-- 发给 AI 模型的内置提示词都是中文，不随界面语言变化。Realtime 线路的提示词可以在「Prompt 管理器」里换成自己的。
+- 发给 AI 模型的内置提示词跟随界面语言（中文或英文）。英文提示词还没有连接真实 API 测试过。Realtime 线路的提示词可以在「Prompt 管理器」里换成自己的。
 - 影子跟读的评分是 AI 模型的估计，不是语音学测量。
 - 模型名写在代码里。服务商停用某个模型后需要改代码。备用转写模型 `gpt-4o-mini-transcribe` [计划于 2027 年 2 月 26 日停用](https://developers.openai.com/api/docs/deprecations)。
 - 仓库里没有自动化测试。

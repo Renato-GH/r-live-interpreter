@@ -809,7 +809,9 @@ open class BaseRealtimeViewModel: ObservableObject {
 
     // MARK: - Non-Realtime Pipeline
     open var nonRealtimeSystemPrompt: String {
-        "你是一个语音助手。根据用户转写文本，直接给出简短自然的回复。不要使用 Markdown、JSON、前缀标签或解释性说明。"
+        Locale.interfaceIsChinese
+            ? "你是一个语音助手。根据用户转写文本，直接给出简短自然的回复。不要使用 Markdown、JSON、前缀标签或解释性说明。"
+            : "You are a voice assistant. Based on the transcript of the user's speech, give a short, natural reply. Do not use Markdown, JSON, prefix labels or explanatory notes."
     }
 
     open func handleNonRealtimeExchange(

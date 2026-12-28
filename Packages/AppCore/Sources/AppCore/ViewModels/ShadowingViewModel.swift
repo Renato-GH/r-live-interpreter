@@ -210,6 +210,7 @@ public final class ShadowingViewModel: BaseRealtimeViewModel {
 
     // MARK: - Override Recording for Shadowing
     public override var nonRealtimeSystemPrompt: String {
+        guard Locale.interfaceIsChinese else { return englishNonRealtimeSystemPrompt }
         guard let latestPrompt, !latestPrompt.isEmpty else {
             return """
             你是发音跟读评估助手。
@@ -229,6 +230,29 @@ public final class ShadowingViewModel: BaseRealtimeViewModel {
         HEARD: 用户说的内容
         FEEDBACK: 简短反馈
         SCORE: 0-100 的数字
+        """
+    }
+
+    private var englishNonRealtimeSystemPrompt: String {
+        guard let latestPrompt, !latestPrompt.isEmpty else {
+            return """
+            You assess pronunciation in shadowing practice.
+            Based on the transcript of the user's speech, give one short sentence of feedback and a score from 0 to 100.
+            The output format must be:
+            HEARD: what the user said
+            FEEDBACK: short feedback
+            SCORE: score
+            """
+        }
+
+        return """
+        You assess pronunciation in shadowing practice.
+        Example sentence: \(latestPrompt)
+        Based on the transcript of the user's speech, judge how close it is to the example, and give short feedback in \(settings.targetLanguage.localizedName).
+        The output format must be:
+        HEARD: what the user said
+        FEEDBACK: short feedback
+        SCORE: a number from 0 to 100
         """
     }
 
@@ -583,14 +607,19 @@ public final class ShadowingViewModel: BaseRealtimeViewModel {
     private func generateNonRealtimePrompt() async {
         do {
             pronunciationScore = nil
-            let prompt = """
+            let prompt = Locale.interfaceIsChinese ? """
             你是跟读练习出题助手。生成一句适合 \(settings.targetLanguage.localizedName) 跟读的短句，并给出 \(settings.sourceLanguage.localizedName) 翻译。
             输出格式必须是：
             PROMPT: 短句
             TRANSLATION: 翻译
+            """ : """
+            You write sentences for shadowing practice. Create one short sentence in \(settings.targetLanguage.localizedName) that suits shadowing, and give its \(settings.sourceLanguage.localizedName) translation.
+            The output format must be:
+            PROMPT: the sentence
+            TRANSLATION: the translation
             """
             let text = try await NonRealtimePipelineService.shared.createTextResponse(
-                input: "生成下一句跟读示例",
+                input: Locale.interfaceIsChinese ? "生成下一句跟读示例" : "Create the next sentence to shadow",
                 settings: settings,
                 systemPrompt: prompt
             )

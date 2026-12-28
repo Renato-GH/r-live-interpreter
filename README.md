@@ -117,7 +117,7 @@ If you distribute this app or offer it to others, check the rules that apply to 
 - In WebRTC mode, AI audio cannot be saved or replayed. Use WebSocket if you want replay.
 - Realtime Translate is one-way, and you cannot choose its voice.
 - Live translation does not continue in the background on iPhone and iPad.
-- The built-in prompts sent to the AI models are written in Chinese, whatever the interface language. For the Realtime route, you can replace them in the Prompt Manager.
+- The built-in prompts sent to the AI models follow the interface language (Chinese or English). The English prompts have not been tested against the live APIs yet. For the Realtime route, you can replace them in the Prompt Manager.
 - The shadowing score is an estimate by the AI model, not a phonetic measurement.
 - Model names are written in the code. If a provider retires a model, the code must be updated. The transcription fallback `gpt-4o-mini-transcribe` is [scheduled to shut down on 26 February 2027](https://developers.openai.com/api/docs/deprecations).
 - There are no automated tests in this repository.

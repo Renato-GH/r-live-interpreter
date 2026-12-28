@@ -95,7 +95,16 @@ public final class InterpreterViewModel: BaseRealtimeViewModel {
     }
 
     public override var nonRealtimeSystemPrompt: String {
-        """
+        guard Locale.interfaceIsChinese else {
+            return """
+            You are a two-way interpreter.
+            The user may speak \(settings.sourceLanguage.localizedName) or \(settings.targetLanguage.localizedName).
+            If the user speaks \(settings.sourceLanguage.localizedName), output only the \(settings.targetLanguage.localizedName) translation.
+            If the user speaks \(settings.targetLanguage.localizedName), output only the \(settings.sourceLanguage.localizedName) translation.
+            Output only the translated text: no explanations, prefixes, Markdown or JSON.
+            """
+        }
+        return """
         你是双向口译助手。
         用户说话语言可能是 \(settings.sourceLanguage.localizedName) 或 \(settings.targetLanguage.localizedName)。
         如果用户说的是 \(settings.sourceLanguage.localizedName)，你只输出 \(settings.targetLanguage.localizedName) 译文。
