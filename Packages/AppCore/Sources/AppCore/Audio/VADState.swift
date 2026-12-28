@@ -15,10 +15,20 @@ public enum VADState: Equatable, Sendable {
 
     public var statusText: String {
         switch self {
-        case .idle: return String(localized: "Tap the microphone to start", bundle: .module)
+        case .idle:
+            #if os(macOS)
+            return String(localized: "Click the microphone to start", bundle: .module)
+            #else
+            return String(localized: "Tap the microphone to start", bundle: .module)
+            #endif
         case .listening: return String(localized: "Listening…", bundle: .module)
         case .processing: return String(localized: "Translating…", bundle: .module)
-        case .recording: return String(localized: "Recording. Tap to stop", bundle: .module)
+        case .recording:
+            #if os(macOS)
+            return String(localized: "Recording. Click to stop", bundle: .module)
+            #else
+            return String(localized: "Recording. Tap to stop", bundle: .module)
+            #endif
         case .awaitingConfirmation: return String(localized: "Confirm to play the translation", bundle: .module)
         case .speaking: return String(localized: "Playing…", bundle: .module)
         case .error(let message): return message

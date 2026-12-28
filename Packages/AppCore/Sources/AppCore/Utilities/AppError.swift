@@ -118,7 +118,7 @@ public struct AppError: Identifiable, Equatable, Sendable {
     public static func microphonePermissionDenied() -> AppError {
         AppError(
             code: .microphonePermissionDenied,
-            message: String(localized: "Microphone access is denied. Turn it on in System Settings.", bundle: .module),
+            message: String(localized: "Microphone access is denied. Turn it on in your system settings.", bundle: .module),
             severity: .critical
         )
     }

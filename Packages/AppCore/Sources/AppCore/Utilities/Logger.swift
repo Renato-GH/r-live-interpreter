@@ -271,7 +271,7 @@ public final class Logger: ObservableObject {
             summary += "\n"
         }
 
-        summary += "=== \(String(localized: "Recent Log (up to 300 lines)", bundle: .module))===\n"
+        summary += "=== \(String(localized: "Recent Log (up to 300 lines)", bundle: .module)) ===\n"
         summary += lines.suffix(300).joined(separator: "\n")
         if !summary.hasSuffix("\n") {
             summary += "\n"

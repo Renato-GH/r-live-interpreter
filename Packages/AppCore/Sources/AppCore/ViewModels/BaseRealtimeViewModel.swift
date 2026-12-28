@@ -222,7 +222,7 @@ open class BaseRealtimeViewModel: ObservableObject {
         guard isMicrophoneEnabled || isRecording else { return }
         logInfo("[BaseRealtimeViewModel] Standalone playback started, microphone disabled")
         await disableMicrophone()
-        showInfoHint(String(localized: "The microphone was turned off while past audio plays", bundle: .module))
+        showInfoHint(String(localized: "The microphone was turned off because past audio is playing", bundle: .module))
     }
 
     // MARK: - Setup
@@ -1681,7 +1681,7 @@ open class BaseRealtimeViewModel: ObservableObject {
         }
         if shouldResumeMicrophone {
             await enableMicrophone()
-            showInfoHint(String(localized: "The microphone was paused while you were away and is on again", bundle: .module))
+            showInfoHint(String(localized: "The microphone was paused while you were away. It’s on again now.", bundle: .module))
         }
     }
 

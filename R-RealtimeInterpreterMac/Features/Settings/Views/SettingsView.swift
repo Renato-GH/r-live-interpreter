@@ -144,7 +144,7 @@ struct SettingsView: View {
                                 )
                                 Divider()
                                 ModelSummaryRow(
-                                    title: "Extra Speech",
+                                    title: "Backup Speech",
                                     value: TTSModel.realtime21Mini.rawValue,
                                     subtitle: "Fixed order: \(TTSModel.fallbackDescription). Only for text that Realtime didn’t turn into audio"
                                 )

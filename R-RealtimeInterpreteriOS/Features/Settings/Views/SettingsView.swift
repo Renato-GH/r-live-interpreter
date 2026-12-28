@@ -152,7 +152,7 @@ struct SettingsView: View {
                     }
 
                     HStack(alignment: .top) {
-                        Text("Extra Speech")
+                        Text("Backup Speech")
                         Spacer()
                         Text(TTSModel.fallbackDescription)
                             .foregroundStyle(.secondary)

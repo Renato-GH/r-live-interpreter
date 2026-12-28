@@ -1031,7 +1031,7 @@ public    enum ConnectionState: Equatable {
                     }
                     let userErrorMessage = errorDetails.isEmpty 
                         ? String(localized: "The server failed to respond. Try again later.", bundle: .module)
-                        : String(localized: "Translation failed: \(errorDetails.joined(separator: ", "))", bundle: .module)
+                        : String(localized: "The request failed: \(errorDetails.joined(separator: ", "))", bundle: .module)
                     
                     // 同时记录到日志和显示给用户
                     logError("[RealtimeClient] Response failed - \(userErrorMessage)")

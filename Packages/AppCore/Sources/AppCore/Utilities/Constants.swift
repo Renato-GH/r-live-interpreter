@@ -380,8 +380,8 @@ public enum NoiseReduction: String, CaseIterable, Identifiable, Sendable {
     public var description: String {
         switch self {
         case .disabled: return String(localized: "No noise reduction", bundle: .module)
-        case .nearField: return String(localized: "For a phone at your ear, a headset and other close use", bundle: .module)
-        case .farField: return String(localized: "For a desk, a meeting room and other distant use", bundle: .module)
+        case .nearField: return String(localized: "For close-range use, such as a phone at your ear or a headset", bundle: .module)
+        case .farField: return String(localized: "For use at a distance, such as on a desk or in a meeting room", bundle: .module)
         }
     }
 }

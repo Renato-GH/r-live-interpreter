@@ -259,6 +259,16 @@
         }
       }
     },
+    "Backup Speech" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "补充朗读"
+          }
+        }
+      }
+    },
     "Built-in Realtime Translation events" : {
       "localizations" : {
         "zh-Hans" : {
@@ -815,16 +825,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "导出日志内容..."
-          }
-        }
-      }
-    },
-    "Extra Speech" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "补充朗读"
           }
         }
       }
