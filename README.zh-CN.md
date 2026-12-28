@@ -6,7 +6,7 @@
 
 Xcode 工程、target 和 App 仍沿用原名 RealtimeInterpreter。
 
-<!-- 截图：在这里添加图片 -->
+![Mac 上的翻译历史，iPhone 上的对话详情](docs/images/screenshot.zh-CN.png)
 
 ## 功能
 

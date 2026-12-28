@@ -6,7 +6,7 @@ A live speech translation and speaking practice app for iPhone, iPad and Mac, bu
 
 The Xcode project, targets and app keep their original name, RealtimeInterpreter.
 
-<!-- Screenshots: add images here -->
+![Translation history on Mac and a conversation on iPhone](docs/images/screenshot.png)
 
 ## Features
 
