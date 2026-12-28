@@ -32,11 +32,11 @@ struct PracticeHistoryView: View {
                 .font(.system(size: 64))
                 .foregroundStyle(.secondary.opacity(0.5))
 
-            Text("暂无练习记录")
+            Text("No Practice Sessions Yet")
                 .font(.messageSecondary)
                 .foregroundStyle(.secondary)
 
-            Text("开始一次练习，记录将保存在这里")
+            Text("Start practicing and your sessions will be saved here")
                 .font(.callout)
                 .foregroundStyle(.tertiary)
 
@@ -116,7 +116,7 @@ private struct PracticeSessionRow: View {
                         }
 
                         HStack(spacing: AppSpacing.xs) {
-                            Text(message.role == .user ? "你" : "AI")
+                            Text(message.role == .user ? "You" : "AI")
                                 .font(.callout)
                                 .foregroundStyle(.secondary)
                                 .frame(width: 24, alignment: .leading)
@@ -131,7 +131,7 @@ private struct PracticeSessionRow: View {
                     }
 
                     if messages.count > 2 {
-                        Text("还有 \(messages.count - 2) 条消息...")
+                        Text("\(messages.count - 2) more messages…")
                             .font(.callout)
                             .foregroundStyle(.tertiary)
                             .padding(.top, 2)
@@ -175,12 +175,12 @@ private struct PracticeSessionRow: View {
             Button(role: .destructive) {
                 showDeleteConfirmation = true
             } label: {
-                Label("删除此记录", systemImage: "trash")
+                Label("Delete This Record", systemImage: "trash")
             }
         }
-        .alert("确认删除", isPresented: $showDeleteConfirmation) {
-            Button("取消", role: .cancel) {}
-            Button("删除", role: .destructive) {
+        .alert("Delete This Record?", isPresented: $showDeleteConfirmation) {
+            Button("Cancel", role: .cancel) {}
+            Button("Delete", role: .destructive) {
                 // 进行中的会话不删（删掉 VM 持有的记录会崩溃），连带删除音频
                 Task {
                     let deleted = await RecordCleaner.deletePracticeSession(session, in: modelContext)
@@ -188,12 +188,12 @@ private struct PracticeSessionRow: View {
                 }
             }
         } message: {
-            Text("此操作不可撤销，将删除该练习的所有消息和音频。")
+            Text("This deletes all messages and audio in the practice session. You can’t undo this.")
         }
-        .alert("无法删除", isPresented: $showActiveRecordNotice) {
-            Button("好", role: .cancel) {}
+        .alert("Can’t Delete", isPresented: $showActiveRecordNotice) {
+            Button("OK", role: .cancel) {}
         } message: {
-            Text("这条练习正在进行中（或已在练习页载入），结束后再删除。")
+            Text("This practice session is still in progress or open on the Practice page. End it first, then delete it.")
         }
         .sheet(item: $selectedSessionId) { identifier in
             PracticeSessionDetailView(sessionId: identifier.id)
@@ -250,7 +250,7 @@ private struct PracticeSessionDetailView: View {
                 }
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("关闭") {
+                        Button("Close") {
                             Task {
                                 await playbackState.cleanup()
                             }
@@ -275,7 +275,7 @@ private struct PracticeSessionDetailView: View {
                 }
                 Spacer(minLength: 0)
                 if let score = session.score {
-                    Text("评分 \(Int(score))")
+                    Text("Score \(Int(score))")
                         .font(.statusLabel)
                         .foregroundStyle(.secondary)
                 }

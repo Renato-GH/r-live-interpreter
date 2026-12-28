@@ -57,7 +57,7 @@ struct InterpreterView: View {
             ProgressView()
                 .scaleEffect(1.5)
 
-            Text("正在初始化...")
+            Text("Starting up…")
                 .font(.messagePrimary)
                 .foregroundStyle(.secondary)
         }
@@ -161,8 +161,8 @@ private struct InterpreterScreen: View {
 
     private var emptyStateView: some View {
         EmptySessionView(
-            title: "翻译官",
-            subtitle: "实时双向翻译，支持语音输入和朗读\n点击下方按钮开始对话",
+            title: String(localized: "Interpreter"),
+            subtitle: String(localized: "Live two-way translation with voice input and speech\nTap the button below to start"),
             icon: "arrow.triangle.2.circlepath"
         )
     }
@@ -244,10 +244,10 @@ private struct InterpreterScreen: View {
 
             if let conversation = viewModel.currentConversation {
                 HStack(spacing: AppSpacing.xs) {
-                    Text(Language(rawValue: conversation.sourceLanguage)?.localizedName ?? "我的语言")
+                    Text(Language(rawValue: conversation.sourceLanguage)?.localizedName ?? String(localized: "My Language"))
                     Image(systemName: "arrow.left.arrow.right")
                         .font(.callout)
-                    Text(Language(rawValue: conversation.targetLanguage)?.localizedName ?? "对方语言")
+                    Text(Language(rawValue: conversation.targetLanguage)?.localizedName ?? String(localized: "Other Person’s Language"))
                 }
                 .font(.statusLabel2)
                 .foregroundStyle(.tertiary)

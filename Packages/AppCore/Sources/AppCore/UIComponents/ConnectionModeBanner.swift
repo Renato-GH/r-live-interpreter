@@ -17,11 +17,11 @@ public struct ConnectionModeBanner: View {
                     .font(.system(size: 16))
                 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("当前使用 WebRTC 模式")
+                    Text(String(localized: "Using WebRTC", bundle: .module))
                         .font(.callout)
                         .fontWeight(.medium)
                     
-                    Text("AI 音频无法缓存，朗读和回放功能受限")
+                    Text(String(localized: "AI audio can’t be saved, so playback is limited", bundle: .module))
                         .font(.statusLabel2)
                         .foregroundStyle(.secondary)
                 }
@@ -32,7 +32,7 @@ public struct ConnectionModeBanner: View {
                     // 导航到设置
                     NotificationCenter.default.post(name: .appNavigateToSettings, object: nil)
                 } label: {
-                    Text("去设置")
+                    Text(String(localized: "Open Settings", bundle: .module))
                         .font(.statusLabel2)
                         .fontWeight(.medium)
                 }
@@ -105,11 +105,11 @@ public struct PracticeModeWebSocketBanner: View {
                         .font(.system(size: 18))
 
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("建议使用 WebSocket 模式")
+                        Text(String(localized: "WebSocket Recommended", bundle: .module))
                             .font(.callout)
                             .fontWeight(.semibold)
 
-                        Text("陪练员模式需要朗读和回放功能，WebSocket 模式支持完整音频缓存")
+                        Text(String(localized: "Practice needs playback. WebSocket saves all audio so you can replay it", bundle: .module))
                             .font(.statusLabel2)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -123,7 +123,7 @@ public struct PracticeModeWebSocketBanner: View {
                 HStack {
                     Spacer()
 
-                    switchButton("切换到 WebSocket")
+                    switchButton(String(localized: "Switch to WebSocket", bundle: .module))
                 }
             }
 
@@ -133,14 +133,14 @@ public struct PracticeModeWebSocketBanner: View {
                     .foregroundStyle(Color.warning)
                     .font(.system(size: 18))
 
-                Text("陪练员在 WebRTC 下无法完整回放，建议切换到 WebSocket")
+                Text(String(localized: "Use WebSocket to replay practice audio", bundle: .module))
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
                     .layoutPriority(1)
 
-                switchButton("切换")
+                switchButton(String(localized: "Switch", bundle: .module))
 
                 dismissButton
             }
@@ -198,7 +198,7 @@ public struct ConnectionModeIndicator: View {
         .background(.secondary.opacity(0.1))
         .clipShape(Capsule())
         .help(settings.connectionMode == .webRTC 
-              ? "WebRTC 模式下 AI 音频无法缓存"
-              : "WebSocket 模式支持完整音频缓存")
+              ? String(localized: "AI audio can’t be saved in WebRTC mode", bundle: .module)
+              : String(localized: "WebSocket mode saves all audio", bundle: .module))
     }
 }

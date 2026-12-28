@@ -1,0 +1,2062 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ request failed (HTTP %lld): %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 请求失败 (HTTP %2$lld)：%3$@"
+          }
+        }
+      }
+    },
+    "%lld%% (Large)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%% (大)"
+          }
+        }
+      }
+    },
+    "%lld%% (Small)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%% (小)"
+          }
+        }
+      }
+    },
+    "%lld%% (Standard)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%% (标准)"
+          }
+        }
+      }
+    },
+    "(No feedback)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "（无反馈）"
+          }
+        }
+      }
+    },
+    "(No readable text received)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "（未收到可解析文本）"
+          }
+        }
+      }
+    },
+    "(Not recognized)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "（未识别）"
+          }
+        }
+      }
+    },
+    "; " : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "；"
+          }
+        }
+      }
+    },
+    "AI audio can’t be saved in WebRTC mode" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WebRTC 模式下 AI 音频无法缓存"
+          }
+        }
+      }
+    },
+    "AI audio can’t be saved, so playback is limited" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 音频无法缓存，朗读和回放功能受限"
+          }
+        }
+      }
+    },
+    "AI translations and speech may contain mistakes" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "译文和语音由 AI 生成，可能出错"
+          }
+        }
+      }
+    },
+    "API key error" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API Key 错误"
+          }
+        }
+      }
+    },
+    "Advanced" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高级"
+          }
+        }
+      }
+    },
+    "App version: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 版本: %@"
+          }
+        }
+      }
+    },
+    "Backup for Non-Realtime text: deepseek-flash" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "非实时文本推理备用：deepseek-flash"
+          }
+        }
+      }
+    },
+    "Backup for Non-Realtime text: mercury-3" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "非实时文本推理备用：mercury-3"
+          }
+        }
+      }
+    },
+    "Based on meaning. Better at judging when you’ve finished speaking" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基于语义理解，更智能地判断说话结束"
+          }
+        }
+      }
+    },
+    "Based on volume. You can adjust the threshold and silence duration" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基于音量检测，可调节阈值和静默时长"
+          }
+        }
+      }
+    },
+    "Beginner" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "初级"
+          }
+        }
+      }
+    },
+    "Bright and lively" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明亮、活泼"
+          }
+        }
+      }
+    },
+    "Calm and authoritative" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沉稳、权威"
+          }
+        }
+      }
+    },
+    "Calm and mature" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沉稳、成熟"
+          }
+        }
+      }
+    },
+    "Can’t play" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法朗读"
+          }
+        }
+      }
+    },
+    "Check microphone access" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请检查麦克风权限"
+          }
+        }
+      }
+    },
+    "Check your API key in Settings" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请检查 API Key 设置"
+          }
+        }
+      }
+    },
+    "Check your network connection" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请检查网络连接"
+          }
+        }
+      }
+    },
+    "Clear and friendly" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清晰、友好"
+          }
+        }
+      }
+    },
+    "Code: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "代码: %@"
+          }
+        }
+      }
+    },
+    "Coffee Shop" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "咖啡店"
+          }
+        }
+      }
+    },
+    "Confirm to play the translation" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请确认后播放译文"
+          }
+        }
+      }
+    },
+    "Connected" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已连接"
+          }
+        }
+      }
+    },
+    "Connecting…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接中..."
+          }
+        }
+      }
+    },
+    "Couldn’t connect: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接失败: %@"
+          }
+        }
+      }
+    },
+    "Couldn’t create an example" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生成示例失败"
+          }
+        }
+      }
+    },
+    "Couldn’t create an example: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生成示例失败: %@"
+          }
+        }
+      }
+    },
+    "Couldn’t create an example: the text model’s reply couldn’t be read" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生成示例失败：文本模型返回格式无法解析"
+          }
+        }
+      }
+    },
+    "Couldn’t create speech (%@)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "朗读合成失败（%@）"
+          }
+        }
+      }
+    },
+    "Couldn’t create speech. The text is saved. Use “Play” to try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "朗读合成失败，文字已保存，可点「朗读」重试"
+          }
+        }
+      }
+    },
+    "Couldn’t create speech: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "朗读合成失败：%@"
+          }
+        }
+      }
+    },
+    "Couldn’t create the PeerConnection" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PeerConnection 创建失败"
+          }
+        }
+      }
+    },
+    "Couldn’t create the audio track" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音频轨道创建失败"
+          }
+        }
+      }
+    },
+    "Couldn’t generate a reply" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生成回复失败"
+          }
+        }
+      }
+    },
+    "Couldn’t generate a reply: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生成回复失败: %@"
+          }
+        }
+      }
+    },
+    "Couldn’t get a token: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "获取 Token 失败: %@"
+          }
+        }
+      }
+    },
+    "Couldn’t play the audio: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放失败: %@"
+          }
+        }
+      }
+    },
+    "Couldn’t reach the server. Check your network and try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法连接到服务器，请检查网络后重试"
+          }
+        }
+      }
+    },
+    "Couldn’t read the data. Try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数据解析失败，请重试"
+          }
+        }
+      }
+    },
+    "Couldn’t read the log file" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取日志文件"
+          }
+        }
+      }
+    },
+    "Couldn’t record: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "录音失败: %@"
+          }
+        }
+      }
+    },
+    "Couldn’t resume recording: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复录音失败: %@"
+          }
+        }
+      }
+    },
+    "Couldn’t save the record: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存记录失败：%@"
+          }
+        }
+      }
+    },
+    "Couldn’t score your speech" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "评估失败"
+          }
+        }
+      }
+    },
+    "Couldn’t score your speech: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "评估失败: %@"
+          }
+        }
+      }
+    },
+    "Couldn’t update the session: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新会话失败: %@"
+          }
+        }
+      }
+    },
+    "Couldn’t use the microphone: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法访问麦克风: %@"
+          }
+        }
+      }
+    },
+    "Create an example sentence first" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先生成一句示例"
+          }
+        }
+      }
+    },
+    "Created: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生成时间: %@"
+          }
+        }
+      }
+    },
+    "Creating speech timed out" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "朗读合成超时"
+          }
+        }
+      }
+    },
+    "Debug Summary" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "调试信息摘要"
+          }
+        }
+      }
+    },
+    "Dedicated translation route. Translates audio continuously with /v1/realtime/translations" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "翻译专线，使用 /v1/realtime/translations 连续翻译音频"
+          }
+        }
+      }
+    },
+    "Default" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "默认"
+          }
+        }
+      }
+    },
+    "Default. Uses gpt-realtime-2.1-mini and costs about a third of High Quality" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "默认，使用 gpt-realtime-2.1-mini，成本约为高质量档的 1/3"
+          }
+        }
+      }
+    },
+    "Detailed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "详细"
+          }
+        }
+      }
+    },
+    "Details: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "详情: %@"
+          }
+        }
+      }
+    },
+    "Detect Speech Automatically" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动检测语音"
+          }
+        }
+      }
+    },
+    "Device: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设备: %@"
+          }
+        }
+      }
+    },
+    "Device: unknown" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设备: 未知"
+          }
+        }
+      }
+    },
+    "Directions" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "问路"
+          }
+        }
+      }
+    },
+    "End Conversation" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结束对话"
+          }
+        }
+      }
+    },
+    "Every %@ provider failed: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 节点全部失败：%2$@"
+          }
+        }
+      }
+    },
+    "Expressive" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "富有表现力"
+          }
+        }
+      }
+    },
+    "Failed: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "失败: %@"
+          }
+        }
+      }
+    },
+    "Far Field" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "远场模式"
+          }
+        }
+      }
+    },
+    "Fast" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速"
+          }
+        }
+      }
+    },
+    "For a desk, a meeting room and other distant use" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适合桌面、会议室等远距离使用"
+          }
+        }
+      }
+    },
+    "For a phone at your ear, a headset and other close use" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适合手机贴耳、耳麦等近距离使用"
+          }
+        }
+      }
+    },
+    "Free Talk" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自由对话"
+          }
+        }
+      }
+    },
+    "Full Saved Log" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完整持久化日志"
+          }
+        }
+      }
+    },
+    "Gentle and professional" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "温和、专业"
+          }
+        }
+      }
+    },
+    "Handshake failed (HTTP %lld)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "握手失败 (HTTP %lld)"
+          }
+        }
+      }
+    },
+    "High Quality" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高质量"
+          }
+        }
+      }
+    },
+    "High Quality. Uses gpt-realtime-2.1" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高质量，使用 gpt-realtime-2.1"
+          }
+        }
+      }
+    },
+    "Hold to Talk" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手动按住说话"
+          }
+        }
+      }
+    },
+    "Hotel Check-in" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "酒店入住"
+          }
+        }
+      }
+    },
+    "ICE couldn’t connect" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ICE 连接失败"
+          }
+        }
+      }
+    },
+    "In WebRTC mode the server plays AI audio directly, so it can’t be saved or replayed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WebRTC 模式下 AI 音频由服务器直接播放，无法缓存回放"
+          }
+        }
+      }
+    },
+    "Intermediate" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中级"
+          }
+        }
+      }
+    },
+    "Interpreter" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "翻译官"
+          }
+        }
+      }
+    },
+    "Interpreter only. Always uses gpt-realtime-translate" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "翻译官专线，固定使用 gpt-realtime-translate"
+          }
+        }
+      }
+    },
+    "Invalid API key" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无效的 API Key"
+          }
+        }
+      }
+    },
+    "Invalid SDP data" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无效的 SDP 数据"
+          }
+        }
+      }
+    },
+    "Keychain error: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keychain 操作失败: %@"
+          }
+        }
+      }
+    },
+    "Listening…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聆听中..."
+          }
+        }
+      }
+    },
+    "Live speech, transcription, reading aloud and default Non-Realtime text (gpt-6-luna)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实时语音、转写、朗读与非实时文本默认（gpt-6-luna）"
+          }
+        }
+      }
+    },
+    "Log entries in memory: %lld" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内存日志条数: %lld"
+          }
+        }
+      }
+    },
+    "Log file: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日志文件: %@"
+          }
+        }
+      }
+    },
+    "Lower delay. Best for mobile" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "延迟更低，移动端首选"
+          }
+        }
+      }
+    },
+    "Microphone access error" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "麦克风权限错误"
+          }
+        }
+      }
+    },
+    "Microphone access is denied. Turn it on in System Settings." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "麦克风权限被拒绝，请到系统设置中开启"
+          }
+        }
+      }
+    },
+    "More compatible, but with a longer delay" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "兼容性更好，但延迟较高"
+          }
+        }
+      }
+    },
+    "Natural and balanced" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自然、平衡"
+          }
+        }
+      }
+    },
+    "Near Field" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近场模式"
+          }
+        }
+      }
+    },
+    "Neutral and balanced" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中性、平衡"
+          }
+        }
+      }
+    },
+    "No Reasoning" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不思考"
+          }
+        }
+      }
+    },
+    "No log entries yet" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无日志记录"
+          }
+        }
+      }
+    },
+    "No noise reduction" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不进行降噪处理"
+          }
+        }
+      }
+    },
+    "No usable audio was recorded" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有录到可处理的音频"
+          }
+        }
+      }
+    },
+    "Non-Realtime processing failed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "非实时处理失败"
+          }
+        }
+      }
+    },
+    "Non-Realtime processing failed: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "非实时处理失败: %@"
+          }
+        }
+      }
+    },
+    "Not connected" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未连接"
+          }
+        }
+      }
+    },
+    "Not connected to the server" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未连接到服务器"
+          }
+        }
+      }
+    },
+    "Off" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
+          }
+        }
+      }
+    },
+    "Open Settings" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "去设置"
+          }
+        }
+      }
+    },
+    "Paused" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已暂停"
+          }
+        }
+      }
+    },
+    "Play" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "朗读"
+          }
+        }
+      }
+    },
+    "Play a role in a preset scenario" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在预设场景中扮演角色对话"
+          }
+        }
+      }
+    },
+    "Play or stop this message’s audio" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放或停止这条消息的音频"
+          }
+        }
+      }
+    },
+    "Playing…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放中..."
+          }
+        }
+      }
+    },
+    "Practice" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "练习"
+          }
+        }
+      }
+    },
+    "Practice needs playback. WebSocket saves all audio so you can replay it" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "陪练员模式需要朗读和回放功能，WebSocket 模式支持完整音频缓存"
+          }
+        }
+      }
+    },
+    "Practice speaking freely on any topic" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无主题限制，自由练习口语"
+          }
+        }
+      }
+    },
+    "Realtime" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "普通 Realtime"
+          }
+        }
+      }
+    },
+    "Recent Errors" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近错误"
+          }
+        }
+      }
+    },
+    "Recent Log (up to 300 lines)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近日志（最多 300 行）"
+          }
+        }
+      }
+    },
+    "Reconnecting…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重连中..."
+          }
+        }
+      }
+    },
+    "Recording was interrupted" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "录音已中断"
+          }
+        }
+      }
+    },
+    "Recording was interrupted. Turn the microphone on again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "录音已中断，请重新开启麦克风"
+          }
+        }
+      }
+    },
+    "Recording. Tap to stop" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "录音中，点击停止"
+          }
+        }
+      }
+    },
+    "Regular voice session. Choose gpt-realtime-2.1-mini or gpt-realtime-2.1" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "普通语音会话，可选择 gpt-realtime-2.1-mini / gpt-realtime-2.1"
+          }
+        }
+      }
+    },
+    "Regular voice session. Uses response.create and the assistant turn life cycle" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "普通语音会话，使用 response.create 与 assistant turn 生命周期"
+          }
+        }
+      }
+    },
+    "Response status %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "响应状态 %@"
+          }
+        }
+      }
+    },
+    "Restaurant" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "餐厅点餐"
+          }
+        }
+      }
+    },
+    "Retry" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重试"
+          }
+        }
+      }
+    },
+    "Roleplay" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "角色扮演"
+          }
+        }
+      }
+    },
+    "Save a valid %@ API key in Settings" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在设置中保存有效的 %@ API Key"
+          }
+        }
+      }
+    },
+    "Save a valid OpenAI API key in Settings" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在设置中保存有效的 OpenAI API Key"
+          }
+        }
+      }
+    },
+    "Saved log lines: %lld" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "持久化日志行数: %lld"
+          }
+        }
+      }
+    },
+    "Score: %lld" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "评分：%lld"
+          }
+        }
+      }
+    },
+    "Semantic Detection" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语义检测"
+          }
+        }
+      }
+    },
+    "Server error (HTTP %lld)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器错误 (HTTP %lld)"
+          }
+        }
+      }
+    },
+    "Server error. Try again later." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器错误，请稍后重试"
+          }
+        }
+      }
+    },
+    "Shadowing" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "影子跟读"
+          }
+        }
+      }
+    },
+    "Shopping" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "购物"
+          }
+        }
+      }
+    },
+    "Short" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "简短"
+          }
+        }
+      }
+    },
+    "Signaling failed (%lld): %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "信令失败 (%1$lld): %2$@"
+          }
+        }
+      }
+    },
+    "Slow" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "慢速"
+          }
+        }
+      }
+    },
+    "Standard" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标准"
+          }
+        }
+      }
+    },
+    "Standard Detection" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标准检测"
+          }
+        }
+      }
+    },
+    "Start Conversation" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始对话"
+          }
+        }
+      }
+    },
+    "Stop" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止"
+          }
+        }
+      }
+    },
+    "Storytelling style" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讲故事风格"
+          }
+        }
+      }
+    },
+    "Switch" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换"
+          }
+        }
+      }
+    },
+    "Switch to WebSocket" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换到 WebSocket"
+          }
+        }
+      }
+    },
+    "System" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系统"
+          }
+        }
+      }
+    },
+    "System: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系统: %@"
+          }
+        }
+      }
+    },
+    "System: unknown" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系统: 未知"
+          }
+        }
+      }
+    },
+    "Tap the microphone to start" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点击麦克风开始"
+          }
+        }
+      }
+    },
+    "The AI reads aloud, you repeat it and get feedback" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 朗读，你跟读并获取反馈"
+          }
+        }
+      }
+    },
+    "The DataChannel isn’t open" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DataChannel 未打开"
+          }
+        }
+      }
+    },
+    "The Non-Realtime API address isn’t valid" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "非实时 API 地址无效"
+          }
+        }
+      }
+    },
+    "The Non-Realtime session hasn’t started" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未开始 Non-Realtime 会话"
+          }
+        }
+      }
+    },
+    "The connection timed out" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接超时"
+          }
+        }
+      }
+    },
+    "The connection was closed during the handshake" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接在握手阶段被关闭"
+          }
+        }
+      }
+    },
+    "The data is damaged" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数据已损坏"
+          }
+        }
+      }
+    },
+    "The history database couldn’t be opened, so a new empty one was created. %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "历史记录数据库无法打开，已新建空数据库。%@"
+          }
+        }
+      }
+    },
+    "The history database couldn’t be opened. Records from this session won’t be saved. Restart the app and try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "历史记录数据库无法打开，本次运行的记录不会保存。请重启 App 再试。"
+          }
+        }
+      }
+    },
+    "The microphone was paused while you were away and is on again" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "离开期间麦克风已暂停，现已恢复"
+          }
+        }
+      }
+    },
+    "The microphone was turned off while past audio plays" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放历史录音时已关闭麦克风"
+          }
+        }
+      }
+    },
+    "The request timed out. Check your network connection." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "网络请求超时，请检查网络连接"
+          }
+        }
+      }
+    },
+    "The server failed to respond. Try again later." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器响应失败，请稍后重试"
+          }
+        }
+      }
+    },
+    "The server isn’t available right now. Try again later." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器暂时不可用，请稍后重试"
+          }
+        }
+      }
+    },
+    "The speech service address isn’t valid" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "朗读服务地址无效"
+          }
+        }
+      }
+    },
+    "The speech service returned no audio" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "朗读合成没有返回音频"
+          }
+        }
+      }
+    },
+    "The system interrupted the audio" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音频被系统中断"
+          }
+        }
+      }
+    },
+    "The system interrupted the audio, for example for a call. Start again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音频被系统中断（如来电），请重新开始"
+          }
+        }
+      }
+    },
+    "The text model returned nothing" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文本模型没有返回内容"
+          }
+        }
+      }
+    },
+    "This connection mode isn’t supported" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不支持的连接模式"
+          }
+        }
+      }
+    },
+    "This message has no audio" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该消息没有音频"
+          }
+        }
+      }
+    },
+    "Train Ticket" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "购买火车票"
+          }
+        }
+      }
+    },
+    "Transcribes your recording, runs the text model, then reads the result aloud" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "录音提交后转写、文本推理、再朗读"
+          }
+        }
+      }
+    },
+    "Transcription returned no text" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "转写没有返回文本"
+          }
+        }
+      }
+    },
+    "Translated Text" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "译文"
+          }
+        }
+      }
+    },
+    "Translating…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "翻译中..."
+          }
+        }
+      }
+    },
+    "Translation" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "翻译"
+          }
+        }
+      }
+    },
+    "Translation failed: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "翻译失败: %@"
+          }
+        }
+      }
+    },
+    "Turns off automatic detection. You start each turn yourself" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭自动检测，需手动触发"
+          }
+        }
+      }
+    },
+    "Type: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "类型: %@"
+          }
+        }
+      }
+    },
+    "Unknown" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未知"
+          }
+        }
+      }
+    },
+    "Unknown error" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未知错误"
+          }
+        }
+      }
+    },
+    "Unknown reason" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未知原因"
+          }
+        }
+      }
+    },
+    "Use WebSocket to replay practice audio" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "陪练员在 WebRTC 下无法完整回放，建议切换到 WebSocket"
+          }
+        }
+      }
+    },
+    "Using WebRTC" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前使用 WebRTC 模式"
+          }
+        }
+      }
+    },
+    "Wait…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合成中"
+          }
+        }
+      }
+    },
+    "Warm and friendly" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "温暖、亲切"
+          }
+        }
+      }
+    },
+    "WebRTC" : {
+      "shouldTranslate" : false
+    },
+    "WebRTC (Recommended)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WebRTC (推荐)"
+          }
+        }
+      }
+    },
+    "WebRTC couldn’t connect: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WebRTC 连接失败: %@"
+          }
+        }
+      }
+    },
+    "WebRTC isn’t available" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WebRTC 不可用"
+          }
+        }
+      }
+    },
+    "WebSocket" : {
+      "shouldTranslate" : false
+    },
+    "WebSocket (Compatible)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WebSocket (兼容)"
+          }
+        }
+      }
+    },
+    "WebSocket Recommended" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建议使用 WebSocket 模式"
+          }
+        }
+      }
+    },
+    "WebSocket mode saves all audio" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WebSocket 模式支持完整音频缓存"
+          }
+        }
+      }
+    },
+    "You" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你"
+          }
+        }
+      }
+    },
+    "Your API quota is used up. Check the OpenAI dashboard." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API 配额已用完，请在 OpenAI 控制台检查"
+          }
+        }
+      }
+    },
+    "Your old data couldn’t be backed up." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "旧数据未能备份。"
+          }
+        }
+      }
+    },
+    "Your old data was backed up to StoreBackups/%@ in the app’s data folder." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "旧数据已备份到 App 数据目录下的 StoreBackups/%@。"
+          }
+        }
+      }
+    },
+    "text" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文本"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

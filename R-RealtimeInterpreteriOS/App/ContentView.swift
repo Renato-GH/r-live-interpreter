@@ -8,12 +8,20 @@ struct ContentView: View {
     @State private var selectedTab: MainTab = .interpreter
     @EnvironmentObject private var settings: AppSettings
 
-    enum MainTab: String, CaseIterable, Identifiable {
-        case interpreter = "翻译官"
-        case practice = "陪练员"
-        case settings = "设置"
+    enum MainTab: CaseIterable, Identifiable {
+        case interpreter
+        case practice
+        case settings
 
-        var id: String { rawValue }
+        var id: Self { self }
+
+        var title: LocalizedStringKey {
+            switch self {
+            case .interpreter: return "Interpreter"
+            case .practice: return "Practice"
+            case .settings: return "Settings"
+            }
+        }
 
         var icon: String {
             switch self {
@@ -30,7 +38,7 @@ struct ContentView: View {
                 InterpreterView()
             }
             .tabItem {
-                Label(MainTab.interpreter.rawValue, systemImage: MainTab.interpreter.icon)
+                Label(MainTab.interpreter.title, systemImage: MainTab.interpreter.icon)
             }
             .tag(MainTab.interpreter)
 
@@ -38,13 +46,13 @@ struct ContentView: View {
                 PracticeView()
             }
             .tabItem {
-                Label(MainTab.practice.rawValue, systemImage: MainTab.practice.icon)
+                Label(MainTab.practice.title, systemImage: MainTab.practice.icon)
             }
             .tag(MainTab.practice)
 
             SettingsView()
                 .tabItem {
-                    Label(MainTab.settings.rawValue, systemImage: MainTab.settings.icon)
+                    Label(MainTab.settings.title, systemImage: MainTab.settings.icon)
                 }
                 .tag(MainTab.settings)
         }

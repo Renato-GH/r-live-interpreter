@@ -45,7 +45,7 @@ public final class RoleplayViewModel: ConversationPracticeViewModel {
 
         return """
         你在进行口语练习（角色扮演 Roleplay）。
-        场景：\(scenario.localizedName)
+        场景：\(scenario.promptName)
         \(config.role)。你必须始终保持角色，不要跳出场景解释规则。
         对话目标：\(config.goal)。
 

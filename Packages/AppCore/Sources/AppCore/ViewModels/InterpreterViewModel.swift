@@ -535,7 +535,7 @@ public final class InterpreterViewModel: BaseRealtimeViewModel {
                 mode: .interpreter
             )
         } catch {
-            setError(.unknown("更新会话失败: \(error.localizedDescription)"))
+            setError(.unknown(String(localized: "Couldn’t update the session: \(error.localizedDescription)", bundle: .module)))
         }
     }
 

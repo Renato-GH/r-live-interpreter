@@ -12,19 +12,19 @@ public enum NonRealtimePipelineError: LocalizedError, Sendable {
     public var errorDescription: String? {
         switch self {
         case .invalidAPIKey(let provider):
-            return "请在设置中保存有效的 \(provider.localizedName) API Key"
+            return String(localized: "Save a valid \(provider.localizedName) API key in Settings", bundle: .module)
         case .invalidURL:
-            return "非实时 API 地址无效"
+            return String(localized: "The Non-Realtime API address isn’t valid", bundle: .module)
         case .emptyAudio:
-            return "没有录到可处理的音频"
+            return String(localized: "No usable audio was recorded", bundle: .module)
         case .emptyTranscript:
-            return "转写没有返回文本"
+            return String(localized: "Transcription returned no text", bundle: .module)
         case .emptyResponse:
-            return "文本模型没有返回内容"
+            return String(localized: "The text model returned nothing", bundle: .module)
         case .serverError(let provider, let statusCode, let detail):
-            return "\(provider) 请求失败 (HTTP \(statusCode))：\(detail)"
+            return String(localized: "\(provider) request failed (HTTP \(statusCode)): \(detail)", bundle: .module)
         case .nodeFailed(let node, let attempts):
-            return "\(node) 节点全部失败：\(attempts.joined(separator: "；"))"
+            return String(localized: "Every \(node) provider failed: \(attempts.joined(separator: String(localized: "; ", bundle: .module)))", bundle: .module)
         }
     }
 }
@@ -181,7 +181,7 @@ public final class NonRealtimePipelineService {
             }
         }
 
-        throw NonRealtimePipelineError.nodeFailed(node: "文本", attempts: failures)
+        throw NonRealtimePipelineError.nodeFailed(node: String(localized: "text", bundle: .module), attempts: failures)
     }
 
     private func transcribe(
@@ -337,7 +337,7 @@ public final class NonRealtimePipelineService {
         let message = ((object?["error"] as? [String: Any])?["message"] as? String)
             ?? String(decoding: data, as: UTF8.self)
         let trimmed = message.replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return "未知原因" }
+        guard !trimmed.isEmpty else { return String(localized: "Unknown reason", bundle: .module) }
         return trimmed.count > 120 ? String(trimmed.prefix(120)) + "…" : trimmed
     }
 

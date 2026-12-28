@@ -190,7 +190,7 @@ public final class ShadowingViewModel: BaseRealtimeViewModel {
     // MARK: - Generate Prompt
     public func generatePrompt() async {
         guard connectionState == .connected else {
-            setError(.connectionFailed("未连接"))
+            setError(.connectionFailed(String(localized: "Not connected", bundle: .module)))
             return
         }
 
@@ -203,8 +203,8 @@ public final class ShadowingViewModel: BaseRealtimeViewModel {
             pronunciationScore = nil
             try await realtimeClient.sendTextAndRespond("TASK:GENERATE_PROMPT")
         } catch {
-            setError(.unknown("生成示例失败: \(error.localizedDescription)"))
-            vadState = .error(appError?.message ?? "生成示例失败")
+            setError(.unknown(String(localized: "Couldn’t create an example: \(error.localizedDescription)", bundle: .module)))
+            vadState = .error(appError?.message ?? String(localized: "Couldn’t create an example", bundle: .module))
         }
     }
 
@@ -265,7 +265,7 @@ public final class ShadowingViewModel: BaseRealtimeViewModel {
             let assistantMessage = Message(
                 role: .assistant,
                 originalText: payload.feedback,
-                translatedText: "评分：\(Int(clampedScore))",
+                translatedText: String(localized: "Score: \(Int(clampedScore))", bundle: .module),
                 audioData: nil,
                 audioAssetId: assistantAudioAssetId,
                 timestamp: Date(),
@@ -337,7 +337,7 @@ public final class ShadowingViewModel: BaseRealtimeViewModel {
 
     public override func startRecordingManual() async {
         guard let latestPrompt, !latestPrompt.isEmpty else {
-            setError(.unknown("请先生成一句示例"))
+            setError(.unknown(String(localized: "Create an example sentence first", bundle: .module)))
             return
         }
         // 调用父类实现
@@ -366,8 +366,8 @@ public final class ShadowingViewModel: BaseRealtimeViewModel {
             let text = "TASK:EVALUATE_SHADOW\nPROMPT:\(latestPrompt)"
             try await realtimeClient.sendTextAndRespond(text)
         } catch {
-            setError(.unknown("评估失败: \(error.localizedDescription)"))
-            vadState = .error(appError?.message ?? "评估失败")
+            setError(.unknown(String(localized: "Couldn’t score your speech: \(error.localizedDescription)", bundle: .module)))
+            vadState = .error(appError?.message ?? String(localized: "Couldn’t score your speech", bundle: .module))
         }
     }
 
@@ -464,7 +464,7 @@ public final class ShadowingViewModel: BaseRealtimeViewModel {
 
             let userMessage = Message(
                 role: .user,
-                originalText: payload.heard.isEmpty ? "（未识别）" : payload.heard,
+                originalText: payload.heard.isEmpty ? String(localized: "(Not recognized)", bundle: .module) : payload.heard,
                 translatedText: nil,
                 audioAssetId: userAssetId,
                 timestamp: Date(),
@@ -478,8 +478,8 @@ public final class ShadowingViewModel: BaseRealtimeViewModel {
 
             let assistantMessage = Message(
                 role: .assistant,
-                originalText: payload.feedback.isEmpty ? "（无反馈）" : payload.feedback,
-                translatedText: "评分：\(Int(clampedScore))",
+                originalText: payload.feedback.isEmpty ? String(localized: "(No feedback)", bundle: .module) : payload.feedback,
+                translatedText: String(localized: "Score: \(Int(clampedScore))", bundle: .module),
                 audioData: nil,
                 audioAssetId: assetId,
                 timestamp: Date(),
@@ -513,7 +513,7 @@ public final class ShadowingViewModel: BaseRealtimeViewModel {
         case .none:
             let assistantMessage = Message(
                 role: .assistant,
-                originalText: outputText.isEmpty ? "（未收到可解析文本）" : outputText,
+                originalText: outputText.isEmpty ? String(localized: "(No readable text received)", bundle: .module) : outputText,
                 translatedText: nil,
                 audioData: nil,
                 audioAssetId: assetId,
@@ -630,8 +630,8 @@ public final class ShadowingViewModel: BaseRealtimeViewModel {
             } else {
                 let fallback = text.trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !fallback.isEmpty else {
-                    setError(.unknown("生成示例失败：文本模型返回格式无法解析"))
-                    vadState = .error(appError?.message ?? "生成示例失败")
+                    setError(.unknown(String(localized: "Couldn’t create an example: the text model’s reply couldn’t be read", bundle: .module)))
+                    vadState = .error(appError?.message ?? String(localized: "Couldn’t create an example", bundle: .module))
                     return
                 }
                 latestPrompt = fallback
@@ -668,8 +668,8 @@ public final class ShadowingViewModel: BaseRealtimeViewModel {
                 }
             }
         } catch {
-            setError(.unknown("生成示例失败: \(error.localizedDescription)"))
-            vadState = .error(appError?.message ?? "生成示例失败")
+            setError(.unknown(String(localized: "Couldn’t create an example: \(error.localizedDescription)", bundle: .module)))
+            vadState = .error(appError?.message ?? String(localized: "Couldn’t create an example", bundle: .module))
         }
     }
 
@@ -795,7 +795,7 @@ public final class ShadowingViewModel: BaseRealtimeViewModel {
                 mode: .shadowing
             )
         } catch {
-            setError(.unknown("更新会话失败: \(error.localizedDescription)"))
+            setError(.unknown(String(localized: "Couldn’t update the session: \(error.localizedDescription)", bundle: .module)))
         }
     }
 

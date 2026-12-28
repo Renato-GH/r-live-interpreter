@@ -290,7 +290,7 @@ public struct SessionControlBar: View {
                 #if os(macOS)
                 Spacer(minLength: 0)
                 compactSessionButton(
-                    title: "结束对话",
+                    title: String(localized: "End Conversation", bundle: .module),
                     systemImageName: "stop.fill",
                     foregroundColor: .alternateSelectedControlTextColor,
                     background: Color.recording,
@@ -300,7 +300,7 @@ public struct SessionControlBar: View {
                 Spacer(minLength: 0)
                 #else
                 Button(action: onEnd) {
-                    Label("结束对话", systemImage: "stop.circle.fill")
+                    Label(String(localized: "End Conversation", bundle: .module), systemImage: "stop.circle.fill")
                         .font(.buttonPrimary)
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
@@ -315,7 +315,7 @@ public struct SessionControlBar: View {
                 #if os(macOS)
                 Spacer(minLength: 0)
                 compactSessionButton(
-                    title: isConnecting ? "连接中..." : "开始对话",
+                    title: isConnecting ? String(localized: "Connecting…", bundle: .module) : String(localized: "Start Conversation", bundle: .module),
                     systemImageName: isConnecting ? "hourglass" : "play.fill",
                     foregroundColor: .alternateSelectedControlTextColor,
                     background: isConnecting ? Color.processing : Color.brand,
@@ -331,7 +331,7 @@ public struct SessionControlBar: View {
                                 .scaleEffect(0.8)
                                 .tint(.white)
                         }
-                        Label(isConnecting ? "连接中..." : "开始对话", systemImage: "play.circle.fill")
+                        Label(isConnecting ? String(localized: "Connecting…", bundle: .module) : String(localized: "Start Conversation", bundle: .module), systemImage: "play.circle.fill")
                             .font(.buttonPrimary)
                     }
                     .foregroundStyle(.white)

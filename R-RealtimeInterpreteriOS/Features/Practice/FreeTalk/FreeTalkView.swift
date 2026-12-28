@@ -43,19 +43,19 @@ struct FreeTalkView: View {
         .onDisappear {
             Task { await viewModel?.cleanup() }
         }
-        .alert("连接错误", isPresented: $showConnectionAlert) {
-            Button("重试") { Task { await viewModel?.startSession() } }
-            Button("取消", role: .cancel) {}
+        .alert("Connection Error", isPresented: $showConnectionAlert) {
+            Button("Retry") { Task { await viewModel?.startSession() } }
+            Button("Cancel", role: .cancel) {}
         } message: {
-            Text("无法连接到服务器，请检查网络连接后重试。")
+            Text("Couldn’t reach the server. Check your network connection and try again.")
         }
     }
 
     private var emptyStateView: some View {
         VStack(spacing: 0) {
             EmptySessionView(
-                title: "自由对话",
-                subtitle: "选择目标语言，开始口语练习\n点击下方按钮开始对话",
+                title: String(localized: "Free Talk"),
+                subtitle: String(localized: "Choose a target language to practice speaking\nUse the button below to start"),
                 icon: "bubble.left.and.bubble.right"
             )
 
@@ -159,8 +159,8 @@ private struct FreeTalkScreen: View {
 
     private var emptyStateView: some View {
         EmptySessionView(
-            title: "自由对话",
-            subtitle: "选择目标语言，开始口语练习\n点击下方按钮开始对话",
+            title: String(localized: "Free Talk"),
+            subtitle: String(localized: "Choose a target language to practice speaking\nUse the button below to start"),
             icon: "bubble.left.and.bubble.right"
         )
     }
@@ -246,7 +246,7 @@ private struct FreeTalkScreen: View {
 
             if let session = viewModel.currentSession {
                 HStack(spacing: AppSpacing.xs) {
-                    Text(Language(rawValue: session.targetLanguage)?.localizedName ?? "目标语言")
+                    Text(Language(rawValue: session.targetLanguage)?.localizedName ?? String(localized: "Target language"))
                     Image(systemName: "bubble.left.and.bubble.right")
                         .font(.callout)
                 }

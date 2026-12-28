@@ -15,12 +15,12 @@ public enum VADState: Equatable, Sendable {
 
     public var statusText: String {
         switch self {
-        case .idle: return "点击麦克风开始"
-        case .listening: return "聆听中..."
-        case .processing: return "翻译中..."
-        case .recording: return "录音中，点击停止"
-        case .awaitingConfirmation: return "请确认后播放译文"
-        case .speaking: return "播放中..."
+        case .idle: return String(localized: "Tap the microphone to start", bundle: .module)
+        case .listening: return String(localized: "Listening…", bundle: .module)
+        case .processing: return String(localized: "Translating…", bundle: .module)
+        case .recording: return String(localized: "Recording. Tap to stop", bundle: .module)
+        case .awaitingConfirmation: return String(localized: "Confirm to play the translation", bundle: .module)
+        case .speaking: return String(localized: "Playing…", bundle: .module)
         case .error(let message): return message
         }
     }

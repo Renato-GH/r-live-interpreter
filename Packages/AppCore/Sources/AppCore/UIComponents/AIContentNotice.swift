@@ -6,7 +6,7 @@ public struct AIContentNotice: View {
     public init() {}
 
     public var body: some View {
-        Text("译文和语音由 AI 生成，可能出错")
+        Text(String(localized: "AI translations and speech may contain mistakes", bundle: .module))
             .font(.statusLabel)
             .foregroundStyle(.secondary)
             .lineLimit(1)

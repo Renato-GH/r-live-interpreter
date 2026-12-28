@@ -14,7 +14,7 @@ struct PromptManagerView: View {
         List {
             // 类型选择器
             Section {
-                Picker("提示词类型", selection: $selectedType) {
+                Picker("Prompt Type", selection: $selectedType) {
                     ForEach(PromptType.allCases) { type in
                         Label(type.localizedName, systemImage: type.icon)
                             .tag(type)
@@ -22,7 +22,7 @@ struct PromptManagerView: View {
                 }
                 .pickerStyle(.segmented)
             } header: {
-                Text("选择要管理的提示词类型")
+                Text("Choose which type of prompt to manage")
             }
 
             // 当前类型提示词列表
@@ -42,7 +42,7 @@ struct PromptManagerView: View {
                             Button(role: .destructive) {
                                 promptManager.deletePrompt(id: prompt.id)
                             } label: {
-                                Label("删除", systemImage: "trash")
+                                Label("Delete", systemImage: "trash")
                             }
                         }
 
@@ -50,23 +50,23 @@ struct PromptManagerView: View {
                             Button {
                                 promptManager.setActivePrompt(id: prompt.id)
                             } label: {
-                                Label("使用", systemImage: "checkmark.circle")
+                                Label("Use", systemImage: "checkmark.circle")
                             }
                             .tint(.brand)
                         } else if !prompt.isDefault {
                             Button {
                                 promptManager.clearActivePrompt(type: prompt.type)
                             } label: {
-                                Label("停止使用", systemImage: "arrow.counterclockwise")
+                                Label("Stop Using", systemImage: "arrow.counterclockwise")
                             }
                             .tint(.secondary)
                         }
                     }
                 }
             } header: {
-                Text("\(selectedType.localizedName) 提示词")
+                Text("\(selectedType.localizedName) Prompts")
             } footer: {
-                Text("左滑可设为使用中或删除。使用中的提示词会在下次连接会话时生效。默认提示词不可删除。")
+                Text("Swipe left to use or delete a prompt. The prompt in use takes effect the next time you connect. The default prompt can’t be deleted.")
             }
 
             // 操作按钮
@@ -74,19 +74,19 @@ struct PromptManagerView: View {
                 Button {
                     showAddSheet = true
                 } label: {
-                    Label("添加自定义提示词", systemImage: "plus.circle.fill")
+                    Label("Add Custom Prompt", systemImage: "plus.circle.fill")
                         .foregroundColor(.brand)
                 }
 
                 Button {
                     showResetConfirmation = true
                 } label: {
-                    Label("恢复默认提示词", systemImage: "arrow.counterclockwise")
+                    Label("Restore Default Prompt", systemImage: "arrow.counterclockwise")
                         .foregroundColor(.orange)
                 }
             }
         }
-        .navigationTitle("Prompt 管理器")
+        .navigationTitle("Prompt Manager")
         // item 驱动的 sheet——内容由 prompt 身份驱动重建，消除
         // isPresented 呈现时 editingPrompt 尚未就绪导致的「首开空白」
         .sheet(item: $editingPrompt) { prompt in
@@ -113,13 +113,13 @@ struct PromptManagerView: View {
                 }
             )
         }
-        .alert("恢复默认", isPresented: $showResetConfirmation) {
-            Button("取消", role: .cancel) {}
-            Button("恢复", role: .destructive) {
+        .alert("Restore Default?", isPresented: $showResetConfirmation) {
+            Button("Cancel", role: .cancel) {}
+            Button("Restore", role: .destructive) {
                 promptManager.resetToDefault(type: selectedType)
             }
         } message: {
-            Text("这将删除所有自定义的 \(selectedType.localizedName) 提示词，并恢复默认提示词。此操作不可撤销。")
+            Text("This deletes all your custom \(selectedType.localizedName) prompts and restores the default prompt. You can’t undo this.")
         }
     }
 
@@ -137,11 +137,11 @@ struct PromptRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: AppSpacing.sm) {
             HStack {
-                Text(prompt.name)
+                Text(prompt.displayName)
                     .font(.headline)
 
                 if isDefault {
-                    Text("默认")
+                    Text("Default")
                         .font(.callout)
                         .padding(.horizontal, AppSpacing.sm)
                         .padding(.vertical, AppSpacing.xs)
@@ -151,13 +151,17 @@ struct PromptRow: View {
                 }
 
                 if isInUse {
-                    Label("使用中", systemImage: "checkmark.circle.fill")
-                        .font(.callout)
-                        .padding(.horizontal, AppSpacing.sm)
-                        .padding(.vertical, AppSpacing.xs)
-                        .background(Color.success.opacity(0.1))
-                        .foregroundColor(.success)
-                        .clipShape(Capsule())
+                    HStack(spacing: AppSpacing.xs) {
+                        Image(systemName: "checkmark.circle.fill")
+                            .accessibilityHidden(true)
+                        Text("In Use")
+                    }
+                    .font(.callout)
+                    .padding(.horizontal, AppSpacing.sm)
+                    .padding(.vertical, AppSpacing.xs)
+                    .background(Color.success.opacity(0.1))
+                    .foregroundColor(.success)
+                    .clipShape(Capsule())
                 }
 
                 Spacer()
@@ -172,7 +176,7 @@ struct PromptRow: View {
                 .foregroundStyle(.secondary)
                 .lineLimit(2)
 
-            Text("更新于 \(prompt.updatedAt, style: .date)")
+            Text("Updated \(prompt.updatedAt, style: .date)")
                 .font(.callout)
                 .foregroundStyle(.tertiary)
         }
@@ -203,7 +207,7 @@ struct PromptEditorSheet: View {
         self.prompt = prompt
         self.onSave = onSave
         self.onCancel = onCancel
-        _name = State(initialValue: prompt.name)
+        _name = State(initialValue: prompt.displayName)
         _content = State(initialValue: prompt.content)
     }
 
@@ -211,10 +215,10 @@ struct PromptEditorSheet: View {
         NavigationView {
             Form {
                 Section {
-                    TextField("名称", text: $name)
+                    TextField("Name", text: $name)
                         .font(.headline)
                 } header: {
-                    Text("提示词名称")
+                    Text("Prompt Name")
                 }
 
                 Section {
@@ -222,32 +226,32 @@ struct PromptEditorSheet: View {
                         .font(.body)
                         .frame(minHeight: 300)
                 } header: {
-                    Text("提示词内容")
+                    Text("Prompt Text")
                 } footer: {
-                    Text("可用变量：{sourceLanguage}, {targetLanguage}, {scenario}, {role}, {goal}")
+                    Text("Available variables: {sourceLanguage}, {targetLanguage}, {scenario}, {role}, {goal}")
                         .font(.callout)
                 }
 
                 if prompt.isDefault {
                     Section {
-                        Text("这是默认提示词，保存时会创建一份副本。")
+                        Text("This is the default prompt. Saving creates a copy.")
                             .font(.callout)
                             .foregroundStyle(.secondary)
                     }
                 }
             }
-            .navigationTitle("编辑提示词")
+            .navigationTitle("Edit Prompt")
 #if !os(macOS)
             .navigationBarTitleDisplayMode(.inline)
 #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") {
+                    Button("Cancel") {
                         onCancel()
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") {
+                    Button("Save") {
                         onSave(name, content)
                     }
                     .disabled(name.isEmpty || content.isEmpty)
@@ -270,10 +274,10 @@ struct PromptAddSheet: View {
         NavigationView {
             Form {
                 Section {
-                    TextField("名称", text: $name)
+                    TextField("Name", text: $name)
                         .font(.headline)
                 } header: {
-                    Text("提示词名称")
+                    Text("Prompt Name")
                 }
 
                 Section {
@@ -281,30 +285,30 @@ struct PromptAddSheet: View {
                         .font(.body)
                         .frame(minHeight: 300)
                 } header: {
-                    Text("提示词内容")
+                    Text("Prompt Text")
                 } footer: {
-                    Text("可用变量：{sourceLanguage}, {targetLanguage}, {scenario}, {role}, {goal}")
+                    Text("Available variables: {sourceLanguage}, {targetLanguage}, {scenario}, {role}, {goal}")
                         .font(.callout)
                 }
 
                 Section {
-                    Text("类型：\(type.localizedName)")
+                    Text("Type: \(type.localizedName)")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
             }
-            .navigationTitle("添加提示词")
+            .navigationTitle("Add Prompt")
 #if !os(macOS)
             .navigationBarTitleDisplayMode(.inline)
 #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") {
+                    Button("Cancel") {
                         onCancel()
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") {
+                    Button("Save") {
                         onSave(name, content)
                     }
                     .disabled(name.isEmpty || content.isEmpty)

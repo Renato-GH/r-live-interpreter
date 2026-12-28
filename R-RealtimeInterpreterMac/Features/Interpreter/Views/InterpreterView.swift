@@ -42,7 +42,7 @@ struct InterpreterView: View {
             ProgressView()
                 .scaleEffect(1.5)
 
-            Text("正在初始化...")
+            Text("Starting up…")
                 .font(.messagePrimary)
                 .foregroundStyle(.secondary)
         }
@@ -172,10 +172,10 @@ private struct InterpreterScreen: View {
             // 语言方向（仅在有消息且已连接时显示）
             if viewModel.connectionState == .connected, !viewModel.messageSnapshots.isEmpty {
                 HStack(spacing: AppSpacing.xs) {
-                    Text(Language(rawValue: viewModel.sessionSourceLanguage)?.localizedName ?? "我的语言")
+                    Text(Language(rawValue: viewModel.sessionSourceLanguage)?.localizedName ?? String(localized: "My Language"))
                     Image(systemName: "arrow.left.arrow.right")
                         .font(.statusLabel2)
-                    Text(Language(rawValue: viewModel.sessionTargetLanguage)?.localizedName ?? "对方语言")
+                    Text(Language(rawValue: viewModel.sessionTargetLanguage)?.localizedName ?? String(localized: "Other Person’s Language"))
                 }
                 .font(.statusLabel2)
                 .foregroundStyle(.tertiary)
@@ -187,13 +187,13 @@ private struct InterpreterScreen: View {
     private var microphoneStatusText: String {
         if viewModel.connectionState != .connected {
             // 未连接：引导用户点击连接按钮
-            return "点击下方连接服务器"
+            return String(localized: "Click below to connect to the server")
         } else if viewModel.vadState != .idle {
             // 录音/处理时优先显示真实状态，避免 Non-Realtime 无消息阶段提示不准确
             return viewModel.vadState.statusText
         } else if viewModel.messageSnapshots.isEmpty {
             // 已连接但无消息：引导用户开始录音
-            return "点击麦克风开始说话"
+            return String(localized: "Click the microphone and start speaking")
         } else {
             // 已连接且有消息：显示VAD状态
             return viewModel.vadState.statusText
@@ -246,7 +246,7 @@ private struct InterpreterScreen: View {
 
     // MARK: - 底部控制栏（连接按钮 + 状态 + 断开按钮）
     private var bottomControlBar: some View {
-        HStack(spacing: AppSpacing.lg) {
+        HStack(spacing: AppSpacing.sm) {
             // 左侧：连接按钮
             connectButton
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -270,12 +270,12 @@ private struct InterpreterScreen: View {
                     ProgressView()
                         .scaleEffect(0.7)
                         .tint(viewModel.connectionState == .connected ? .gray : .white)
-                    Text("连接中...")
+                    Text("Connecting…")
                         .font(.statusLabel2)
                         .foregroundStyle(.white)
                 } else {
                     MacOSActionButton(
-                        title: "连接服务器\n开始记录",
+                        title: String(localized: "Connect\nStart Session"),
                         systemImageName: "play.fill",
                         fontSize: 14,
                         foregroundColor: viewModel.connectionState == .connected ? .secondaryLabelColor : .white,
@@ -309,7 +309,7 @@ private struct InterpreterScreen: View {
             // 重新连接按钮（仅在未连接时显示）
             if viewModel.connectionState != .connected && viewModel.connectionState != .connecting && viewModel.connectionState != .reconnecting {
                 MacOSActionButton(
-                    title: "重试",
+                    title: String(localized: "Retry"),
                     systemImageName: "arrow.clockwise",
                     fontSize: 14,
                     foregroundColor: .controlAccentColor
@@ -332,7 +332,7 @@ private struct InterpreterScreen: View {
     // MARK: - 断开按钮
     private var disconnectButton: some View {
         MacOSActionButton(
-            title: "断开服务器\n保存对话",
+            title: String(localized: "Disconnect\nSave Session"),
             systemImageName: "stop.fill",
             fontSize: 14,
             foregroundColor: viewModel.connectionState == .connected ? .white : .secondaryLabelColor,

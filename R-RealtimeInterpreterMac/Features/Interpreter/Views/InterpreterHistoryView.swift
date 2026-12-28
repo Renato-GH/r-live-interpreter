@@ -64,11 +64,11 @@ struct InterpreterHistoryView: View {
                 .font(.system(size: 64))
                 .foregroundStyle(.secondary.opacity(0.5))
 
-            Text("暂无翻译记录")
+            Text("No Translations Yet")
                 .font(.messageSecondary)
                 .foregroundStyle(.secondary)
 
-            Text("开始一次对话，记录将保存在这里")
+            Text("Start a conversation and it will be saved here")
                 .font(.callout)
                 .foregroundStyle(.tertiary)
 
@@ -138,7 +138,7 @@ private struct ConversationRow: View {
                         }
 
                         HStack(spacing: AppSpacing.xs) {
-                            Text(message.role == .user ? "原文" : "译文")
+                            Text(message.role == .user ? "Original" : "Translation")
                                 .font(.callout)
                                 .foregroundStyle(.secondary)
                                 .frame(width: 36, alignment: .leading)
@@ -153,7 +153,7 @@ private struct ConversationRow: View {
                     }
 
                     if messages.count > 2 {
-                        Text("还有 \(messages.count - 2) 条消息...")
+                        Text("\(messages.count - 2) more messages…")
                             .font(.callout)
                             .foregroundStyle(.tertiary)
                             .padding(.top, 2)
@@ -164,7 +164,7 @@ private struct ConversationRow: View {
 
             // 底部信息
             HStack {
-                Text("\(conversation.messages?.count ?? 0) 条消息")
+                Text("\(conversation.messages?.count ?? 0) messages")
                     .font(.callout)
                     .foregroundStyle(.tertiary)
 
@@ -190,12 +190,12 @@ private struct ConversationRow: View {
             Button(role: .destructive) {
                 showDeleteConfirmation = true
             } label: {
-                Label("删除此记录", systemImage: "trash")
+                Label("Delete This Record", systemImage: "trash")
             }
         }
-        .alert("确认删除", isPresented: $showDeleteConfirmation) {
-            Button("取消", role: .cancel) {}
-            Button("删除", role: .destructive) {
+        .alert("Delete This Record?", isPresented: $showDeleteConfirmation) {
+            Button("Cancel", role: .cancel) {}
+            Button("Delete", role: .destructive) {
                 // 进行中的会话不删（删掉 VM 持有的记录会崩溃），连带删除音频
                 Task {
                     let deleted = await RecordCleaner.deleteConversation(conversation, in: modelContext)
@@ -203,12 +203,12 @@ private struct ConversationRow: View {
                 }
             }
         } message: {
-            Text("此操作不可撤销，将删除该对话的所有消息和音频。")
+            Text("This deletes all messages and audio in the conversation. You can’t undo this.")
         }
-        .alert("无法删除", isPresented: $showActiveRecordNotice) {
-            Button("好", role: .cancel) {}
+        .alert("Can’t Delete", isPresented: $showActiveRecordNotice) {
+            Button("OK", role: .cancel) {}
         } message: {
-            Text("这条对话正在进行中，结束会话后再删除。")
+            Text("This conversation is still in progress. End it first, then delete it.")
         }
         .sheet(isPresented: $showDetail) {
             ConversationDetailView(conversation: conversation)
@@ -266,7 +266,7 @@ private struct ConversationDetailView: View {
                 .padding(.vertical, AppSpacing.sm)
             }
             .background(Color.chatBackground)
-            .navigationTitle("对话详情")
+            .navigationTitle("Conversation Details")
             .onDisappear {
                 Task {
                     await playbackState.cleanup()
@@ -274,7 +274,7 @@ private struct ConversationDetailView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("关闭") {
+                    Button("Close") {
                         Task {
                             await playbackState.cleanup()
                         }

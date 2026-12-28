@@ -94,13 +94,13 @@ public struct AppErrorBanner: View {
     private var recoverySuggestion: String? {
         switch error.code {
         case .connectionFailed, .networkTimeout:
-            return "请检查网络连接"
+            return String(localized: "Check your network connection", bundle: .module)
         case .serverError:
-            return "服务器暂时不可用，请稍后重试"
+            return String(localized: "The server isn’t available right now. Try again later.", bundle: .module)
         case .invalidAPIKey, .quotaExceeded:
-            return "请检查 API Key 设置"
+            return String(localized: "Check your API key in Settings", bundle: .module)
         case .microphonePermissionDenied:
-            return "请检查麦克风权限"
+            return String(localized: "Check microphone access", bundle: .module)
         default:
             return nil
         }

@@ -63,10 +63,10 @@ public    enum ConnectionState: Equatable {
         
         public var localizedName: String {
             switch self {
-            case .disconnected: return "未连接"
-            case .connecting: return "连接中..."
-            case .connected: return "已连接"
-            case .reconnecting: return "重连中..."
+            case .disconnected: return String(localized: "Not connected", bundle: .module)
+            case .connecting: return String(localized: "Connecting…", bundle: .module)
+            case .connected: return String(localized: "Connected", bundle: .module)
+            case .reconnecting: return String(localized: "Reconnecting…", bundle: .module)
             }
         }
     }
@@ -1023,15 +1023,15 @@ public    enum ConnectionState: Equatable {
                     // 构建用户友好的错误信息
                     var errorDetails: [String] = []
                     if let details = message.statusDetails {
-                        if let type = details.type { errorDetails.append("类型: \(type)") }
+                        if let type = details.type { errorDetails.append(String(localized: "Type: \(type)", bundle: .module)) }
                         if let error = details.error {
-                            if let code = error.code { errorDetails.append("代码: \(code)") }
-                            if let msg = error.message { errorDetails.append("详情: \(msg)") }
+                            if let code = error.code { errorDetails.append(String(localized: "Code: \(code)", bundle: .module)) }
+                            if let msg = error.message { errorDetails.append(String(localized: "Details: \(msg)", bundle: .module)) }
                         }
                     }
                     let userErrorMessage = errorDetails.isEmpty 
-                        ? "服务器响应失败，请稍后重试" 
-                        : "翻译失败: \(errorDetails.joined(separator: ", "))"
+                        ? String(localized: "The server failed to respond. Try again later.", bundle: .module)
+                        : String(localized: "Translation failed: \(errorDetails.joined(separator: ", "))", bundle: .module)
                     
                     // 同时记录到日志和显示给用户
                     logError("[RealtimeClient] Response failed - \(userErrorMessage)")
@@ -1276,9 +1276,9 @@ public enum RealtimeError: LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .invalidAPIKey:
-            return "无效的 API Key"
+            return String(localized: "Invalid API key", bundle: .module)
         case .notConnected:
-            return "未连接到服务器"
+            return String(localized: "Not connected to the server", bundle: .module)
         case .connectionFailed(let error):
             return error.localizedDescription
         case .sendFailed(let error):
@@ -1286,7 +1286,7 @@ public enum RealtimeError: LocalizedError {
         case .receiveFailed(let error):
             return error.localizedDescription
         case .modeNotSupported:
-            return "不支持的连接模式"
+            return String(localized: "This connection mode isn’t supported", bundle: .module)
         }
     }
 }

@@ -54,7 +54,7 @@ struct SideDrawerView: View {
     // MARK: - Header
     private var drawerHeader: some View {
         HStack {
-            Text("快捷设置")
+            Text("Quick Settings")
                 .font(.appTitle2)
                 .foregroundStyle(.primary)
 
@@ -74,7 +74,7 @@ struct SideDrawerView: View {
     // MARK: - Route Section
     private var routeSection: some View {
         VStack(spacing: AppSpacing.sm) {
-            sectionLabel("模式")
+            sectionLabel("Mode")
 
             Picker("", selection: Binding(
                 get: { settings.appRoute },
@@ -99,23 +99,23 @@ struct SideDrawerView: View {
     private var realtimeRouteOptions: some View {
         VStack(spacing: AppSpacing.sm) {
             if settings.appRoute == .realtimeTranslate {
-                DrawerOptionValueRow(title: "模型", value: SupportedModel.realtimeTranslate.rawValue)
+                DrawerOptionValueRow(title: "Model", value: SupportedModel.realtimeTranslate.rawValue)
             } else {
-                DrawerOptionMenuRow(title: "模型", value: settings.realtimeModel.rawValue) {
+                DrawerOptionMenuRow(title: "Model", value: settings.realtimeModel.rawValue) {
                     ForEach(QualityMode.allCases) { mode in
                         Button(mode.rawValue) { settings.qualityMode = mode }
                     }
                 }
             }
 
-            DrawerOptionMenuRow(title: "连接", value: settings.connectionMode.localizedName) {
+            DrawerOptionMenuRow(title: "Connection", value: settings.connectionMode.localizedName) {
                 Button("WebRTC") { settings.connectionMode = .webRTC }
                 Button("WebSocket") { settings.connectionMode = .webSocket }
             }
 
-            DrawerOptionMenuRow(title: "输入", value: settings.vadAutoMode ? "自动检测" : "手动提交") {
-                Button("自动检测") { settings.vadAutoMode = true }
-                Button("手动提交") { settings.vadAutoMode = false }
+            DrawerOptionMenuRow(title: "Input", value: settings.vadAutoMode ? String(localized: "Automatic") : String(localized: "Manual")) {
+                Button("Automatic") { settings.vadAutoMode = true }
+                Button("Manual") { settings.vadAutoMode = false }
             }
         }
         .padding(.horizontal, AppSpacing.md)
@@ -132,7 +132,7 @@ struct SideDrawerView: View {
     }
 
     private var nonRealtimeTextModelRow: some View {
-        DrawerOptionMenuRow(title: "文本", value: settings.textFallbackModel.rawValue) {
+        DrawerOptionMenuRow(title: "Text", value: settings.textFallbackModel.rawValue) {
             ForEach(AIProvider.allCases) { provider in
                 Button(settings.textFallbackModel(for: provider).rawValue) { settings.textFallbackProvider = provider }
             }
@@ -142,7 +142,7 @@ struct SideDrawerView: View {
     /// 只调当前首选服务商的档位；其余服务商在设置页调
     private var nonRealtimeTextReasoningRow: some View {
         let provider = settings.textFallbackProvider
-        return DrawerOptionMenuRow(title: "推理", value: settings.textReasoningLevel(for: provider).localizedName) {
+        return DrawerOptionMenuRow(title: "Reasoning", value: settings.textReasoningLevel(for: provider).localizedName) {
             ForEach(provider.textReasoningLevels) { level in
                 Button(level.localizedName) { settings.setTextReasoningLevel(level, for: provider) }
             }
@@ -150,24 +150,24 @@ struct SideDrawerView: View {
     }
 
     private var nonRealtimeTranscribeModelRow: some View {
-        DrawerOptionValueRow(title: "转写", value: TranscribeModel.transcribe.rawValue)
+        DrawerOptionValueRow(title: "Transcription", value: TranscribeModel.transcribe.rawValue)
     }
 
     private var nonRealtimeTTSModelRow: some View {
-        DrawerOptionValueRow(title: "朗读", value: TTSModel.realtime21Mini.rawValue)
+        DrawerOptionValueRow(title: "Speech", value: TTSModel.realtime21Mini.rawValue)
     }
 
     // MARK: - Actions Section
     private var actionsSection: some View {
         VStack(spacing: 0) {
-            sectionLabel("操作")
+            sectionLabel("Actions")
 
             if let vm = interpreterViewModel as? InterpreterViewModel {
                 Toggle(isOn: Binding(
                     get: { vm.settings.autoPlayEnabled },
                     set: { vm.settings.autoPlayEnabled = $0 }
                 )) {
-                    Label("自动播放译文", systemImage: "speaker.wave.2")
+                    Label("Play Translations Automatically", systemImage: "speaker.wave.2")
                 }
                 .font(.appBody)
                 .tint(.brand)
@@ -180,7 +180,7 @@ struct SideDrawerView: View {
 
             if let onReconnect {
                 Button { dismiss(); onReconnect() } label: {
-                    Label("重新连接", systemImage: "arrow.clockwise")
+                    Label("Reconnect", systemImage: "arrow.clockwise")
                         .font(.appBody)
                         .foregroundStyle(.primary)
                 }
@@ -192,7 +192,7 @@ struct SideDrawerView: View {
 
             if let onImmersiveMode {
                 Button { dismiss(); onImmersiveMode() } label: {
-                    Label("沉浸模式", systemImage: "rectangle.split.1x2")
+                    Label("Immersive Mode", systemImage: "rectangle.split.1x2")
                         .font(.appBody)
                         .foregroundStyle(.primary)
                 }
@@ -216,7 +216,7 @@ struct SideDrawerView: View {
 
             if let onResumeSession, let sessions = practiceSessions, !sessions.isEmpty {
                 Button { dismiss(); onResumeSession() } label: {
-                    Label("继续上次", systemImage: "arrow.counterclockwise")
+                    Label("Resume Last Session", systemImage: "arrow.counterclockwise")
                         .font(.appBody)
                         .foregroundStyle(.primary)
                 }
@@ -228,7 +228,7 @@ struct SideDrawerView: View {
     }
 
     // MARK: - Helpers
-    private func sectionLabel(_ title: String) -> some View {
+    private func sectionLabel(_ title: LocalizedStringKey) -> some View {
         Text(title)
             .font(.statusLabel)
             .foregroundStyle(.secondary)
@@ -245,12 +245,12 @@ struct SideDrawerView: View {
     }
 
     private var historyLabel: String {
-        interpreterViewModel is InterpreterViewModel ? "历史记录" : "练习记录"
+        interpreterViewModel is InterpreterViewModel ? String(localized: "History") : String(localized: "Practice History")
     }
 }
 
 private struct DrawerOptionMenuRow<MenuContent: View>: View {
-    let title: String
+    let title: LocalizedStringKey
     let value: String
     @ViewBuilder let menuContent: () -> MenuContent
 
@@ -288,7 +288,7 @@ private struct DrawerOptionMenuRow<MenuContent: View>: View {
 }
 
 private struct DrawerOptionValueRow: View {
-    let title: String
+    let title: LocalizedStringKey
     let value: String
 
     var body: some View {

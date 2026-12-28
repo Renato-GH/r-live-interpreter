@@ -45,7 +45,7 @@ struct ContentView: View {
                     showSidebarIfNeeded()
                     sidebarSelection = .settings
                 } label: {
-                    Label("设置", systemImage: "gearshape")
+                    Label("Settings", systemImage: "gearshape")
                 }
             }
         }
@@ -100,9 +100,9 @@ private struct ContentSidebar: View {
     var body: some View {
         List(selection: $selection) {
             Section {
-                sidebarNavigationRow(item: .interpreter, title: "翻译官", systemImage: "arrow.triangle.2.circlepath")
+                sidebarNavigationRow(item: .interpreter, title: "Interpreter", systemImage: "arrow.triangle.2.circlepath")
                 sidebarHistoryRow(item: .interpreterHistory)
-                sidebarNavigationRow(item: .practice, title: "陪练员", systemImage: "bubble.left.and.bubble.right")
+                sidebarNavigationRow(item: .practice, title: "Practice", systemImage: "bubble.left.and.bubble.right")
                 sidebarHistoryRow(item: .practiceHistory)
             }
 
@@ -116,7 +116,7 @@ private struct ContentSidebar: View {
         }
     }
 
-    private func sidebarNavigationRow(item: ContentView.SidebarItem, title: String, systemImage: String) -> some View {
+    private func sidebarNavigationRow(item: ContentView.SidebarItem, title: LocalizedStringKey, systemImage: String) -> some View {
         Label(title, systemImage: systemImage)
             .tag(item)
     }
@@ -124,7 +124,7 @@ private struct ContentSidebar: View {
     private func sidebarHistoryRow(item: ContentView.SidebarItem) -> some View {
         HStack(spacing: 6) {
             Image(systemName: "clock")
-            Text("历史")
+            Text("History")
             Spacer()
         }
         .tag(item)
@@ -136,7 +136,7 @@ private struct ContentSidebar: View {
 
             sidebarSettingsBlock {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("线路")
+                    Text("Route")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                     VStack(alignment: .leading, spacing: 4) {
@@ -170,7 +170,7 @@ private struct ContentSidebar: View {
     private var realtimeSettingsSection: some View {
         sidebarSettingsBlock {
             VStack(alignment: .leading, spacing: 8) {
-                Text("模型")
+                Text("Model")
                     .font(.callout)
                     .foregroundStyle(.secondary)
 
@@ -191,7 +191,7 @@ private struct ContentSidebar: View {
 
         sidebarSettingsBlock {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Realtime 连接")
+                Text("Realtime Connection")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                 VStack(alignment: .leading, spacing: 4) {
@@ -209,14 +209,14 @@ private struct ContentSidebar: View {
 
         sidebarSettingsBlock {
             VStack(alignment: .leading, spacing: 8) {
-                Text("输入模式")
+                Text("Input Mode")
                     .font(.callout)
                     .foregroundStyle(.secondary)
 
                 SidebarInputModeRow(
                     icon: "waveform",
-                    title: "自动检测",
-                    subtitle: "服务器识别语音",
+                    title: "Automatic",
+                    subtitle: "The server detects speech",
                     isSelected: settings.vadAutoMode
                 ) {
                     withAnimation {
@@ -226,8 +226,8 @@ private struct ContentSidebar: View {
 
                 SidebarInputModeRow(
                     icon: "hand.tap.fill",
-                    title: "手动提交",
-                    subtitle: "点击控制录音",
+                    title: "Manual",
+                    subtitle: "Click to control recording",
                     isSelected: !settings.vadAutoMode
                 ) {
                     withAnimation {
@@ -239,7 +239,7 @@ private struct ContentSidebar: View {
 
         sidebarSettingsBlock {
             VStack(alignment: .leading, spacing: 8) {
-                Text("轮次检测")
+                Text("Turn Detection")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                 ForEach(TurnDetectionMode.allCases) { mode in
@@ -261,11 +261,11 @@ private struct ContentSidebar: View {
     /// 实时 / 非实时两个区块共用（非实时线路原来没有这个开关）
     private var autoPlaySettingsBlock: some View {
         sidebarSettingsBlock {
-            Toggle("自动播放译文", isOn: $settings.autoPlayEnabled)
+            Toggle("Play Translations Automatically", isOn: $settings.autoPlayEnabled)
                 .disabled(settings.isLiveWebRTCAudio)
                 .help(settings.isLiveWebRTCAudio
-                      ? "WebRTC 模式下 AI 音频由服务器直接播放，无法缓存"
-                      : "开启后自动播放译文语音")
+                      ? "In WebRTC mode the server plays AI audio directly, so it can’t be saved"
+                      : "Plays each translation aloud when it’s ready")
         }
     }
 
@@ -277,7 +277,7 @@ private struct ContentSidebar: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
 
-                LabeledContent("文本") {
+                LabeledContent("Text") {
                     Picker("", selection: $settings.textFallbackProvider) {
                         ForEach(AIProvider.allCases) { provider in
                             Text(settings.textFallbackModel(for: provider).rawValue).tag(provider)
@@ -287,7 +287,7 @@ private struct ContentSidebar: View {
                 }
 
                 // 只调当前首选服务商的档位；其余服务商在设置页调
-                LabeledContent("推理") {
+                LabeledContent("Reasoning") {
                     Picker("", selection: settings.textReasoningLevelBinding(for: settings.textFallbackProvider)) {
                         ForEach(settings.textFallbackProvider.textReasoningLevels) { level in
                             Text(level.localizedName).tag(level)
@@ -296,12 +296,12 @@ private struct ContentSidebar: View {
                     .labelsHidden()
                 }
 
-                LabeledContent("转写") {
+                LabeledContent("Transcription") {
                     Text(TranscribeModel.transcribe.rawValue)
                         .font(.callout)
                 }
 
-                LabeledContent("朗读") {
+                LabeledContent("Speech") {
                     Text(TTSModel.realtime21Mini.rawValue)
                         .font(.callout)
                 }
@@ -315,7 +315,7 @@ private struct ContentSidebar: View {
         sidebarSettingsBlock {
             VStack(alignment: .leading, spacing: 8) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("我的语言")
+                    Text("My Language")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                     Picker("", selection: $settings.sourceLanguage) {
@@ -343,7 +343,7 @@ private struct ContentSidebar: View {
                 .padding(.leading, 4)
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("对方语言")
+                    Text("Other Person’s Language")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                     Picker("", selection: $settings.targetLanguage) {
@@ -442,8 +442,8 @@ struct SidebarRouteRow: View {
 
 struct SidebarInputModeRow: View {
     let icon: String
-    let title: String
-    let subtitle: String
+    let title: LocalizedStringKey
+    let subtitle: LocalizedStringKey
     let isSelected: Bool
     let action: () -> Void
 

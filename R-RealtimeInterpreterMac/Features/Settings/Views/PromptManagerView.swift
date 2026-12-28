@@ -12,7 +12,7 @@ struct PromptManagerView: View {
         List {
             // 类型选择器
             Section {
-                Picker("提示词类型", selection: $selectedType) {
+                Picker("Prompt Type", selection: $selectedType) {
                     ForEach(PromptType.allCases) { type in
                         Label(type.localizedName, systemImage: type.icon)
                             .tag(type)
@@ -20,7 +20,7 @@ struct PromptManagerView: View {
                 }
                 .pickerStyle(.segmented)
             } header: {
-                Text("选择要管理的提示词类型")
+                Text("Choose which type of prompt to manage")
             }
 
             // 当前类型提示词列表
@@ -49,9 +49,9 @@ struct PromptManagerView: View {
                     }
                 }
             } header: {
-                Text("\(selectedType.localizedName) 提示词")
+                Text("\(selectedType.localizedName) Prompts")
             } footer: {
-                Text("左滑或右键可设为使用中或删除。使用中的提示词会在下次连接会话时生效。默认提示词不可删除。")
+                Text("Swipe left or right-click to use or delete a prompt. The prompt in use takes effect the next time you connect. The default prompt can’t be deleted.")
             }
 
             // 操作按钮
@@ -64,26 +64,26 @@ struct PromptManagerView: View {
                         }
                     )
                 } label: {
-                    Label("添加自定义提示词", systemImage: "plus.circle.fill")
+                    Label("Add Custom Prompt", systemImage: "plus.circle.fill")
                         .foregroundColor(.brand)
                 }
 
                 Button {
                     showResetConfirmation = true
                 } label: {
-                    Label("恢复默认提示词", systemImage: "arrow.counterclockwise")
+                    Label("Restore Default Prompt", systemImage: "arrow.counterclockwise")
                         .foregroundColor(.orange)
                 }
             }
         }
-        .navigationTitle("Prompt 管理器")
-        .alert("恢复默认", isPresented: $showResetConfirmation) {
-            Button("取消", role: .cancel) {}
-            Button("恢复", role: .destructive) {
+        .navigationTitle("Prompt Manager")
+        .alert("Restore Default?", isPresented: $showResetConfirmation) {
+            Button("Cancel", role: .cancel) {}
+            Button("Restore", role: .destructive) {
                 promptManager.resetToDefault(type: selectedType)
             }
         } message: {
-            Text("这将删除所有自定义的 \(selectedType.localizedName) 提示词，并恢复默认提示词。此操作不可撤销。")
+            Text("This deletes all your custom \(selectedType.localizedName) prompts and restores the default prompt. You can’t undo this.")
         }
     }
 
@@ -97,7 +97,7 @@ struct PromptManagerView: View {
             Button(role: .destructive) {
                 promptManager.deletePrompt(id: prompt.id)
             } label: {
-                Label("删除", systemImage: "trash")
+                Label("Delete", systemImage: "trash")
             }
         }
 
@@ -105,14 +105,14 @@ struct PromptManagerView: View {
             Button {
                 promptManager.setActivePrompt(id: prompt.id)
             } label: {
-                Label("使用", systemImage: "checkmark.circle")
+                Label("Use", systemImage: "checkmark.circle")
             }
             .tint(.brand)
         } else if !prompt.isDefault {
             Button {
                 promptManager.clearActivePrompt(type: prompt.type)
             } label: {
-                Label("停止使用", systemImage: "arrow.counterclockwise")
+                Label("Stop Using", systemImage: "arrow.counterclockwise")
             }
             .tint(.secondary)
         }
@@ -128,11 +128,11 @@ private struct PromptRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: AppSpacing.sm) {
             HStack {
-                Text(prompt.name)
+                Text(prompt.displayName)
                     .font(.headline)
 
                 if isDefault {
-                    Text("默认")
+                    Text("Default")
                         .font(.callout)
                         .padding(.horizontal, AppSpacing.sm)
                         .padding(.vertical, AppSpacing.xs)
@@ -142,7 +142,7 @@ private struct PromptRow: View {
                 }
 
                 if isInUse {
-                    Label("使用中", systemImage: "checkmark.circle.fill")
+                    Label("In Use", systemImage: "checkmark.circle.fill")
                         .font(.callout)
                         .padding(.horizontal, AppSpacing.sm)
                         .padding(.vertical, AppSpacing.xs)
@@ -159,7 +159,7 @@ private struct PromptRow: View {
                 .foregroundStyle(.secondary)
                 .lineLimit(2)
 
-            Text("更新于 \(prompt.updatedAt, style: .date)")
+            Text("Updated \(prompt.updatedAt, style: .date)")
                 .font(.callout)
                 .foregroundStyle(.tertiary)
         }
@@ -187,7 +187,7 @@ struct PromptEditorView: View {
     init(prompt: CustomPrompt, onSave: @escaping (String, String) -> Void) {
         self.prompt = prompt
         self.onSave = onSave
-        _name = State(initialValue: prompt.name)
+        _name = State(initialValue: prompt.displayName)
         _content = State(initialValue: prompt.content)
     }
 
@@ -196,10 +196,10 @@ struct PromptEditorView: View {
             VStack(alignment: .leading, spacing: 24) {
                 // 名称输入
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("提示词名称")
+                    Text("Prompt Name")
                         .font(.headline)
 
-                    TextField("输入名称", text: $name)
+                    TextField("Enter a name", text: $name)
                         .textFieldStyle(.roundedBorder)
                 }
 
@@ -208,10 +208,10 @@ struct PromptEditorView: View {
                 // 内容输入
                 VStack(alignment: .leading, spacing: 8) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("提示词内容")
+                        Text("Prompt Text")
                             .font(.headline)
 
-                        Text("可用变量：{sourceLanguage}, {targetLanguage}, {scenario}")
+                        Text("Available variables: {sourceLanguage}, {targetLanguage}, {scenario}")
                             .font(.callout)
                             .foregroundStyle(.secondary)
                             .lineLimit(2)
@@ -231,7 +231,7 @@ struct PromptEditorView: View {
                     HStack {
                         Image(systemName: "info.circle")
                             .foregroundStyle(.secondary)
-                        Text("这是默认提示词，保存时会创建一份副本。")
+                        Text("This is the default prompt. Saving creates a copy.")
                             .font(.callout)
                             .foregroundStyle(.secondary)
                         Spacer()
@@ -243,14 +243,14 @@ struct PromptEditorView: View {
 
                 // 操作按钮
                 HStack {
-                    Button("取消") {
+                    Button("Cancel") {
                         dismiss()
                     }
                     .buttonStyle(.bordered)
 
                     Spacer()
 
-                    Button("保存") {
+                    Button("Save") {
                         onSave(name, content)
                         dismiss()
                     }
@@ -263,7 +263,7 @@ struct PromptEditorView: View {
             }
             .padding(24)
         }
-        .navigationTitle("编辑提示词")
+        .navigationTitle("Edit Prompt")
         .frame(maxWidth: .infinity, minHeight: 500)
     }
 }
@@ -282,7 +282,7 @@ struct PromptAddView: View {
             VStack(alignment: .leading, spacing: 24) {
                 // 类型显示
                 HStack {
-                    Text("类型")
+                    Text("Type")
                         .font(.headline)
                     Spacer()
                     Text(type.localizedName)
@@ -293,10 +293,10 @@ struct PromptAddView: View {
 
                 // 名称输入
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("提示词名称")
+                    Text("Prompt Name")
                         .font(.headline)
 
-                    TextField("输入名称", text: $name)
+                    TextField("Enter a name", text: $name)
                         .textFieldStyle(.roundedBorder)
                 }
 
@@ -305,10 +305,10 @@ struct PromptAddView: View {
                 // 内容输入
                 VStack(alignment: .leading, spacing: 8) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("提示词内容")
+                        Text("Prompt Text")
                             .font(.headline)
 
-                        Text("可用变量：{sourceLanguage}, {targetLanguage}, {scenario}")
+                        Text("Available variables: {sourceLanguage}, {targetLanguage}, {scenario}")
                             .font(.callout)
                             .foregroundStyle(.secondary)
                             .lineLimit(2)
@@ -325,14 +325,14 @@ struct PromptAddView: View {
 
                 // 操作按钮
                 HStack {
-                    Button("取消") {
+                    Button("Cancel") {
                         dismiss()
                     }
                     .buttonStyle(.bordered)
 
                     Spacer()
 
-                    Button("保存") {
+                    Button("Save") {
                         onSave(name, content)
                         dismiss()
                     }
@@ -345,7 +345,7 @@ struct PromptAddView: View {
             }
             .padding(24)
         }
-        .navigationTitle("添加提示词")
+        .navigationTitle("Add Prompt")
         .frame(maxWidth: .infinity, minHeight: 500)
     }
 }

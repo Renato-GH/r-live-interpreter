@@ -153,7 +153,7 @@ public struct MessageBubble: View {
                             .fill(separatorColor)
                             .frame(height: 1)
 
-                        Text("译文")
+                        Text(String(localized: "Translated Text", bundle: .module))
                             .font(.system(size: scaledMessageFontSize(14, scale: messageFontScale)))
                             .foregroundStyle(.secondary)
 
@@ -256,15 +256,15 @@ public struct MessageBubble: View {
     /// 播放按钮文字
     nonisolated private var playButtonText: String {
         if isSynthesizing {
-            return "合成中"
+            return String(localized: "Wait…", bundle: .module)
         } else if isPlaying {
-            return "停止"
+            return String(localized: "Stop", bundle: .module)
         } else if isSynthesisFailed {
-            return "重试"
+            return String(localized: "Retry", bundle: .module)
         } else if isPaused {
-            return "已暂停"
+            return String(localized: "Paused", bundle: .module)
         } else {
-            return playbackSpeed == .slow ? "慢速" : "朗读"
+            return playbackSpeed == .slow ? String(localized: "Slow", bundle: .module) : String(localized: "Play", bundle: .module)
         }
     }
 
@@ -298,7 +298,7 @@ public struct MessageBubble: View {
         )
         .clipShape(Capsule())
         .shadow(color: playButtonBackground.opacity(0.16), radius: 5, y: 2)
-        .help("播放或停止这条消息的音频")
+        .help(String(localized: "Play or stop this message’s audio", bundle: .module))
         #else
         Button {
             onPlay?()
@@ -327,7 +327,7 @@ public struct MessageBubble: View {
         HStack(spacing: AppSpacing.xs) {
             Image(systemName: "speaker.slash.fill")
                 .font(.system(size: scaledMessageFontSize(14, scale: messageFontScale)))
-            Text("无法朗读")
+            Text(String(localized: "Can’t play", bundle: .module))
                 .font(.system(size: scaledMessageFontSize(14, scale: messageFontScale)))
         }
         .foregroundStyle(.secondary)
@@ -336,7 +336,7 @@ public struct MessageBubble: View {
         .background(Color.secondary.opacity(0.12))
         .clipShape(Capsule())
         #if os(macOS)
-        .help("WebRTC 模式下 AI 音频由服务器直接播放，无法缓存回放")
+        .help(String(localized: "In WebRTC mode the server plays AI audio directly, so it can’t be saved or replayed", bundle: .module))
         #endif
     }
 
@@ -366,7 +366,7 @@ private struct MacOSMessageBubbleActionButton: NSViewRepresentable {
         button.imagePosition = .imageLeading
         button.alignment = .center
         button.focusRingType = .none
-        button.toolTip = "播放或停止这条消息的音频"
+        button.toolTip = String(localized: "Play or stop this message’s audio", bundle: .module)
         button.setContentHuggingPriority(.required, for: .horizontal)
         button.setContentCompressionResistancePriority(.required, for: .horizontal)
         update(button)

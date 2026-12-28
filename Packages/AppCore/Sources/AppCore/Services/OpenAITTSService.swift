@@ -13,17 +13,17 @@ public enum OpenAITTSError: LocalizedError, Equatable, Sendable {
     public var errorDescription: String? {
         switch self {
         case .invalidAPIKey:
-            return "请在设置中保存有效的 OpenAI API Key"
+            return String(localized: "Save a valid OpenAI API key in Settings", bundle: .module)
         case .invalidURL:
-            return "朗读服务地址无效"
+            return String(localized: "The speech service address isn’t valid", bundle: .module)
         case .serverError(let detail):
-            return "朗读合成失败：\(detail)"
+            return String(localized: "Couldn’t create speech: \(detail)", bundle: .module)
         case .timeout:
-            return "朗读合成超时"
+            return String(localized: "Creating speech timed out", bundle: .module)
         case .emptyResponse:
-            return "朗读合成没有返回音频"
+            return String(localized: "The speech service returned no audio", bundle: .module)
         case .allModelsFailed(let attempts):
-            return "朗读合成失败（\(attempts.joined(separator: "；"))）"
+            return String(localized: "Couldn’t create speech (\(attempts.joined(separator: String(localized: "; ", bundle: .module))))", bundle: .module)
         }
     }
 }
@@ -177,7 +177,7 @@ public final class OpenAITTSService {
                 let status = response?["status"] as? String ?? "unknown"
                 guard status == "completed" else {
                     logWarning("[OpenAITTSService] Response not completed model=\(model.rawValue) raw=\(Self.rawJSON(event))")
-                    throw OpenAITTSError.serverError(detail: "响应状态 \(status)")
+                    throw OpenAITTSError.serverError(detail: String(localized: "Response status \(status)", bundle: .module))
                 }
                 guard !audio.isEmpty else {
                     throw OpenAITTSError.emptyResponse
@@ -226,7 +226,7 @@ public final class OpenAITTSService {
     }
 
     private static func shortReason(_ message: String?) -> String {
-        guard let message, !message.isEmpty else { return "未知原因" }
+        guard let message, !message.isEmpty else { return String(localized: "Unknown reason", bundle: .module) }
         return message.count > 120 ? String(message.prefix(120)) + "…" : message
     }
 

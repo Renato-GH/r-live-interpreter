@@ -42,11 +42,11 @@ struct RoleplayView: View {
         .onDisappear {
             Task { await viewModel?.cleanup() }
         }
-        .alert("连接错误", isPresented: $showConnectionAlert) {
-            Button("重试") { Task { await viewModel?.startSession() } }
-            Button("取消", role: .cancel) {}
+        .alert("Connection Error", isPresented: $showConnectionAlert) {
+            Button("Retry") { Task { await viewModel?.startSession() } }
+            Button("Cancel", role: .cancel) {}
         } message: {
-            Text("无法连接到服务器，请检查网络连接后重试。")
+            Text("Couldn’t reach the server. Check your network connection and try again.")
         }
     }
 
@@ -83,7 +83,7 @@ struct RoleplayView: View {
             HStack(spacing: 7) {
                 Image(systemName: "play.fill")
                     .font(.system(size: 14, weight: .semibold))
-                Text("开始角色扮演")
+                Text("Start Roleplay")
                     .font(.system(size: 16, weight: .semibold))
             }
                 .foregroundStyle(.white)
@@ -180,13 +180,13 @@ private struct RoleplayScreen: View {
             HStack(spacing: AppSpacing.sm) {
                 Menu {
                     Button(action: { onExit() }) {
-                        Label("退出场景", systemImage: "arrow.left.circle")
+                        Label("Leave Scenario", systemImage: "arrow.left.circle")
                     }
 
                     Divider()
 
                     Button(action: { Task { await viewModel.restartSession() } }) {
-                        Label("重新开始", systemImage: "arrow.counterclockwise")
+                        Label("Start Over", systemImage: "arrow.counterclockwise")
                     }
                     .disabled(!viewModel.isConnected)
                 } label: {
@@ -219,8 +219,8 @@ private struct RoleplayScreen: View {
 
     private var emptyStateView: some View {
         EmptySessionView(
-            title: "角色扮演",
-            subtitle: "场景：\(viewModel.scenario.localizedName)\n点击下方按钮开始对话练习",
+            title: String(localized: "Roleplay"),
+            subtitle: String(localized: "Scenario: \(viewModel.scenario.localizedName)\nUse the button below to start practicing"),
             icon: "theatermasks"
         )
     }
@@ -355,7 +355,7 @@ private struct ScenarioCard: View {
                 HStack(spacing: AppSpacing.xs) {
                     Image(systemName: "globe")
                         .font(.callout)
-                    Text("多语言")
+                    Text("Multilingual")
                         .font(.callout)
                 }
                 .foregroundStyle(.secondary)

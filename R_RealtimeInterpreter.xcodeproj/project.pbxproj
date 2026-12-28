@@ -150,7 +150,7 @@
 				};
 			};
 			buildConfigurationList = 9F0781C82F336FA1000EE557 /* Build configuration list for PBXProject "R_RealtimeInterpreter" */;
-			developmentRegion = "zh-Hans";
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
@@ -346,11 +346,11 @@
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleAllowMixedLocalizations = YES;
-				INFOPLIST_KEY_CFBundleDevelopmentRegion = "zh-Hans";
+				INFOPLIST_KEY_CFBundleDevelopmentRegion = en;
 				INFOPLIST_KEY_CFBundleDisplayName = R_RealtimeInterpreter;
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "需要使用麦克风进行实时翻译与口语练习。";
-				"INFOPLIST_KEY_NSMicrophoneUsageDescription[sdk=iphoneos*]" = "需要使用麦克风进行实时翻译与口语练习。";
-				"INFOPLIST_KEY_NSMicrophoneUsageDescription[sdk=iphonesimulator*]" = "需要使用麦克风进行实时翻译与口语练习。";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Used for live translation and speaking practice.";
+				"INFOPLIST_KEY_NSMicrophoneUsageDescription[sdk=iphoneos*]" = "Used for live translation and speaking practice.";
+				"INFOPLIST_KEY_NSMicrophoneUsageDescription[sdk=iphonesimulator*]" = "Used for live translation and speaking practice.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -397,11 +397,11 @@
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleAllowMixedLocalizations = YES;
-				INFOPLIST_KEY_CFBundleDevelopmentRegion = "zh-Hans";
+				INFOPLIST_KEY_CFBundleDevelopmentRegion = en;
 				INFOPLIST_KEY_CFBundleDisplayName = R_RealtimeInterpreter;
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "需要使用麦克风进行实时翻译与口语练习。";
-				"INFOPLIST_KEY_NSMicrophoneUsageDescription[sdk=iphoneos*]" = "需要使用麦克风进行实时翻译与口语练习。";
-				"INFOPLIST_KEY_NSMicrophoneUsageDescription[sdk=iphonesimulator*]" = "需要使用麦克风进行实时翻译与口语练习。";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Used for live translation and speaking practice.";
+				"INFOPLIST_KEY_NSMicrophoneUsageDescription[sdk=iphoneos*]" = "Used for live translation and speaking practice.";
+				"INFOPLIST_KEY_NSMicrophoneUsageDescription[sdk=iphonesimulator*]" = "Used for live translation and speaking practice.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;

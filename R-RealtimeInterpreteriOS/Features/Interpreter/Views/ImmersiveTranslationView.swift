@@ -94,21 +94,21 @@ struct ImmersiveTranslationView: View {
             }
         }
         .ignoresSafeArea()
-        .alert("退出沉浸模式", isPresented: $showExitConfirmation) {
+        .alert("Leave Immersive Mode", isPresented: $showExitConfirmation) {
             // 退出沉浸 ≠ 结束对话——仅收起全屏沉浸层，会话与麦克风状态
             // 原样保留（fullScreenCover 消失触发的是 onAppear，无挂起路径介入）
-            Button("退出并保持对话") {
+            Button("Leave and Keep Conversation") {
                 dismiss()
             }
-            Button("结束对话", role: .destructive) {
+            Button("End Conversation", role: .destructive) {
                 Task {
                     await viewModel.endSession()
                     dismiss()
                 }
             }
-            Button("取消", role: .cancel) {}
+            Button("Cancel", role: .cancel) {}
         } message: {
-            Text("退出沉浸模式将返回普通对话界面并保持当前会话；结束对话会保存本次翻译记录")
+            Text("Leaving immersive mode takes you back to the normal view and keeps the session. Ending the conversation saves this translation.")
         }
     }
 
@@ -193,7 +193,7 @@ private struct EmptyPlaceholderView: View {
                 .foregroundStyle(.secondary.opacity(0.5))
 
             VStack(spacing: AppSpacing.xs) {
-                Text(isTopHalf ? "对方将看到译文" : "按住麦克风说话")
+                Text(isTopHalf ? "The other person sees the translation here" : "Hold the microphone to talk")
                     .font(.title3)
                     .foregroundStyle(.secondary)
 

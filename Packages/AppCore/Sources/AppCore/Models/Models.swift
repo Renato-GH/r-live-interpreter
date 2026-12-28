@@ -102,15 +102,15 @@ public enum QualityMode: String, CaseIterable, Identifiable, Sendable {
 
     public var localizedName: String {
         switch self {
-        case .realtime21Mini: return "默认"
-        case .realtime21: return "高质量"
+        case .realtime21Mini: return String(localized: "Default", bundle: .module)
+        case .realtime21: return String(localized: "High Quality", bundle: .module)
         }
     }
 
     public var description: String {
         switch self {
-        case .realtime21Mini: return "默认，使用 gpt-realtime-2.1-mini，成本约为高质量档的 1/3"
-        case .realtime21: return "高质量，使用 gpt-realtime-2.1"
+        case .realtime21Mini: return String(localized: "Default. Uses gpt-realtime-2.1-mini and costs about a third of High Quality", bundle: .module)
+        case .realtime21: return String(localized: "High Quality. Uses gpt-realtime-2.1", bundle: .module)
         }
     }
 }
@@ -156,8 +156,8 @@ public enum ConversationMode: String, Codable, CaseIterable, Sendable {
 
     public var localizedName: String {
         switch self {
-        case .interpreter: return "翻译"
-        case .practice: return "练习"
+        case .interpreter: return String(localized: "Translation", bundle: .module)
+        case .practice: return String(localized: "Practice", bundle: .module)
         }
     }
 
@@ -242,9 +242,9 @@ public enum MessageRole: String, Codable, Sendable {
 
     public var localizedName: String {
         switch self {
-        case .user: return "你"
+        case .user: return String(localized: "You", bundle: .module)
         case .assistant: return "AI"
-        case .system: return "系统"
+        case .system: return String(localized: "System", bundle: .module)
         }
     }
 }
@@ -353,9 +353,9 @@ public enum PracticeType: String, Codable, CaseIterable, Sendable {
 
     public var localizedName: String {
         switch self {
-        case .freeTalk: return "自由对话"
-        case .roleplay: return "角色扮演"
-        case .shadowing: return "影子跟读"
+        case .freeTalk: return String(localized: "Free Talk", bundle: .module)
+        case .roleplay: return String(localized: "Roleplay", bundle: .module)
+        case .shadowing: return String(localized: "Shadowing", bundle: .module)
         }
     }
 
@@ -369,9 +369,9 @@ public enum PracticeType: String, Codable, CaseIterable, Sendable {
 
     public var description: String {
         switch self {
-        case .freeTalk: return "无主题限制，自由练习口语"
-        case .roleplay: return "在预设场景中扮演角色对话"
-        case .shadowing: return "AI 朗读，你跟读并获取反馈"
+        case .freeTalk: return String(localized: "Practice speaking freely on any topic", bundle: .module)
+        case .roleplay: return String(localized: "Play a role in a preset scenario", bundle: .module)
+        case .shadowing: return String(localized: "The AI reads aloud, you repeat it and get feedback", bundle: .module)
         }
     }
 }
@@ -389,12 +389,12 @@ public enum PracticeScenario: String, Codable, CaseIterable, Identifiable, Senda
 
     public var localizedName: String {
         switch self {
-        case .restaurant: return "餐厅点餐"
-        case .trainTicket: return "购买火车票"
-        case .hotel: return "酒店入住"
-        case .shopping: return "购物"
-        case .directions: return "问路"
-        case .coffee: return "咖啡店"
+        case .restaurant: return String(localized: "Restaurant", bundle: .module)
+        case .trainTicket: return String(localized: "Train Ticket", bundle: .module)
+        case .hotel: return String(localized: "Hotel Check-in", bundle: .module)
+        case .shopping: return String(localized: "Shopping", bundle: .module)
+        case .directions: return String(localized: "Directions", bundle: .module)
+        case .coffee: return String(localized: "Coffee Shop", bundle: .module)
         }
     }
 
@@ -417,6 +417,18 @@ public enum PracticeScenario: String, Codable, CaseIterable, Identifiable, Senda
         case .shopping: return "bag"
         case .directions: return "signpost.right"
         case .coffee: return "mug"
+        }
+    }
+
+    /// 写进角色扮演提示词的场景名，不随界面语言变化
+    var promptName: String {
+        switch self {
+        case .restaurant: return "餐厅点餐"
+        case .trainTicket: return "购买火车票"
+        case .hotel: return "酒店入住"
+        case .shopping: return "购物"
+        case .directions: return "问路"
+        case .coffee: return "咖啡店"
         }
     }
 
@@ -456,9 +468,9 @@ public enum Difficulty: String, Codable, Sendable {
 
     public var localizedName: String {
         switch self {
-        case .beginner: return "初级"
-        case .intermediate: return "中级"
-        case .advanced: return "高级"
+        case .beginner: return String(localized: "Beginner", bundle: .module)
+        case .intermediate: return String(localized: "Intermediate", bundle: .module)
+        case .advanced: return String(localized: "Advanced", bundle: .module)
         }
     }
 }

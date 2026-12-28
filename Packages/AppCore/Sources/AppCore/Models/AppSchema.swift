@@ -196,11 +196,11 @@ public enum AppModelContainer {
             logInfo("[AppModelContainer] Recreated empty store, backup: \(backupURL?.path ?? "none")")
             // 完整路径只进日志，提示里给 App 数据目录下的相对位置
             let backupNote = backupURL.map {
-                "旧数据已备份到 App 数据目录下的 StoreBackups/\($0.lastPathComponent)。"
-            } ?? "旧数据未能备份。"
+                String(localized: "Your old data was backed up to StoreBackups/\($0.lastPathComponent) in the app’s data folder.", bundle: .module)
+            } ?? String(localized: "Your old data couldn’t be backed up.", bundle: .module)
             return Result(
                 container: container,
-                recoveryMessage: "历史记录数据库无法打开，已新建空数据库。\(backupNote)"
+                recoveryMessage: String(localized: "The history database couldn’t be opened, so a new empty one was created. \(backupNote)", bundle: .module)
             )
         } catch {
             logError("[AppModelContainer] Failed to recreate store: \(error)")
@@ -211,7 +211,7 @@ public enum AppModelContainer {
             let container = try ModelContainer(for: schema, configurations: [memoryConfiguration])
             return Result(
                 container: container,
-                recoveryMessage: "历史记录数据库无法打开，本次运行的记录不会保存。请重启 App 再试。"
+                recoveryMessage: String(localized: "The history database couldn’t be opened. Records from this session won’t be saved. Restart the app and try again.", bundle: .module)
             )
         } catch {
             fatalError("Failed to create in-memory ModelContainer: \(error)")

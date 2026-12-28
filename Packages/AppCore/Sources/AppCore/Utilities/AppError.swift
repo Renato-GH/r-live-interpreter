@@ -102,7 +102,7 @@ public struct AppError: Identifiable, Equatable, Sendable {
     public static func invalidAPIKey() -> AppError {
         AppError(
             code: .invalidAPIKey,
-            message: "请在设置中保存有效的 OpenAI API Key",
+            message: String(localized: "Save a valid OpenAI API key in Settings", bundle: .module),
             severity: .critical
         )
     }
@@ -110,7 +110,7 @@ public struct AppError: Identifiable, Equatable, Sendable {
     public static func quotaExceeded() -> AppError {
         AppError(
             code: .quotaExceeded,
-            message: "API 配额已用完，请在 OpenAI 控制台检查",
+            message: String(localized: "Your API quota is used up. Check the OpenAI dashboard.", bundle: .module),
             severity: .critical
         )
     }
@@ -118,7 +118,7 @@ public struct AppError: Identifiable, Equatable, Sendable {
     public static func microphonePermissionDenied() -> AppError {
         AppError(
             code: .microphonePermissionDenied,
-            message: "麦克风权限被拒绝，请到系统设置中开启",
+            message: String(localized: "Microphone access is denied. Turn it on in System Settings.", bundle: .module),
             severity: .critical
         )
     }
@@ -126,7 +126,7 @@ public struct AppError: Identifiable, Equatable, Sendable {
     public static func connectionFailed(_ detail: String? = nil) -> AppError {
         AppError(
             code: .connectionFailed,
-            message: detail.map { "连接失败: \($0)" } ?? "无法连接到服务器，请检查网络后重试",
+            message: detail.map { String(localized: "Couldn’t connect: \($0)", bundle: .module) } ?? String(localized: "Couldn’t reach the server. Check your network and try again.", bundle: .module),
             severity: .error,
             underlyingError: detail
         )
@@ -135,13 +135,13 @@ public struct AppError: Identifiable, Equatable, Sendable {
     public static func networkTimeout() -> AppError {
         AppError(
             code: .networkTimeout,
-            message: "网络请求超时，请检查网络连接",
+            message: String(localized: "The request timed out. Check your network connection.", bundle: .module),
             severity: .warning
         )
     }
 
     public static func serverError(_ statusCode: Int? = nil) -> AppError {
-        let message = statusCode.map { "服务器错误 (HTTP \($0))" } ?? "服务器错误，请稍后重试"
+        let message = statusCode.map { String(localized: "Server error (HTTP \($0))", bundle: .module) } ?? String(localized: "Server error. Try again later.", bundle: .module)
         return AppError(
             code: .serverError,
             message: message,
@@ -152,7 +152,7 @@ public struct AppError: Identifiable, Equatable, Sendable {
     public static func audioInterrupted() -> AppError {
         AppError(
             code: .audioInterrupted,
-            message: "音频被系统中断（如来电），请重新开始",
+            message: String(localized: "The system interrupted the audio, for example for a call. Start again.", bundle: .module),
             severity: .warning
         )
     }
@@ -160,7 +160,7 @@ public struct AppError: Identifiable, Equatable, Sendable {
     public static func playbackFailed(_ detail: String) -> AppError {
         AppError(
             code: .playbackFailed,
-            message: "播放失败: \(detail)",
+            message: String(localized: "Couldn’t play the audio: \(detail)", bundle: .module),
             severity: .warning,
             underlyingError: detail
         )
@@ -170,7 +170,7 @@ public struct AppError: Identifiable, Equatable, Sendable {
     public static func speechSynthesisFailed(_ detail: String) -> AppError {
         AppError(
             code: .playbackFailed,
-            message: "朗读合成失败，文字已保存，可点「朗读」重试",
+            message: String(localized: "Couldn’t create speech. The text is saved. Use “Play” to try again.", bundle: .module),
             severity: .warning,
             underlyingError: detail
         )
@@ -179,7 +179,7 @@ public struct AppError: Identifiable, Equatable, Sendable {
     public static func recordingFailed(_ detail: String) -> AppError {
         AppError(
             code: .recordingFailed,
-            message: "录音失败: \(detail)",
+            message: String(localized: "Couldn’t record: \(detail)", bundle: .module),
             severity: .error,
             underlyingError: detail
         )
@@ -188,7 +188,7 @@ public struct AppError: Identifiable, Equatable, Sendable {
     public static func parseFailed(_ detail: String) -> AppError {
         AppError(
             code: .parseFailed,
-            message: "数据解析失败，请重试",
+            message: String(localized: "Couldn’t read the data. Try again.", bundle: .module),
             severity: .warning,
             underlyingError: detail
         )
@@ -197,7 +197,7 @@ public struct AppError: Identifiable, Equatable, Sendable {
     public static func dataCorrupted(_ detail: String? = nil) -> AppError {
         AppError(
             code: .dataCorrupted,
-            message: detail ?? "数据已损坏",
+            message: detail ?? String(localized: "The data is damaged", bundle: .module),
             severity: .error,
             underlyingError: detail
         )

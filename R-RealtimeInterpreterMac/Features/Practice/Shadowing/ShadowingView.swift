@@ -41,11 +41,11 @@ struct ShadowingView: View {
         .onDisappear {
             Task { await viewModel?.cleanup() }
         }
-        .alert("连接错误", isPresented: $showConnectionAlert) {
-            Button("重试") { Task { await viewModel?.connect() } }
-            Button("取消", role: .cancel) {}
+        .alert("Connection Error", isPresented: $showConnectionAlert) {
+            Button("Retry") { Task { await viewModel?.connect() } }
+            Button("Cancel", role: .cancel) {}
         } message: {
-            Text("无法连接到服务器，请检查网络连接后重试。")
+            Text("Couldn’t reach the server. Check your network connection and try again.")
         }
     }
 
@@ -127,7 +127,7 @@ private struct ShadowingScreen: View {
 
     private var promptArea: some View {
         let promptSnapshot = promptSnapshot
-        let promptText = promptSnapshot?.originalText.trimmingCharacters(in: .whitespacesAndNewlines) ?? "（等待示例）"
+        let promptText = promptSnapshot?.originalText.trimmingCharacters(in: .whitespacesAndNewlines) ?? String(localized: "(Waiting for an example)")
         let translationText = promptSnapshot?.translatedText?.trimmingCharacters(in: .whitespacesAndNewlines)
 
         return VStack(spacing: AppSpacing.md) {
@@ -205,7 +205,7 @@ private struct ShadowingScreen: View {
                 .clipShape(RoundedRectangle(cornerRadius: AppCornerRadius.button))
                 .disabled(promptSnapshot == nil)
 
-                Button("下一句") {
+                Button("Next Sentence") {
                     Task { await viewModel.generatePrompt() }
                 }
                 .buttonStyle(.bordered)
@@ -223,11 +223,11 @@ private struct ShadowingScreen: View {
     }
 
     private func promptButtonTitle(for snapshot: MessageBubbleSnapshot?) -> String {
-        guard let snapshot else { return "听示例" }
+        guard let snapshot else { return String(localized: "Listen") }
         if viewModel.activePlaybackMessageId == snapshot.id && viewModel.activePlaybackIsPlaying {
-            return "停止"
+            return String(localized: "Stop")
         }
-        return viewModel.activePlaybackMessageId == snapshot.id && viewModel.activePlaybackSpeed == .slow ? "慢速" : "听示例"
+        return viewModel.activePlaybackMessageId == snapshot.id && viewModel.activePlaybackSpeed == .slow ? String(localized: "Slow") : String(localized: "Listen")
     }
 
     private func promptButtonIcon(for snapshot: MessageBubbleSnapshot?) -> String {
@@ -286,7 +286,7 @@ private struct ShadowingScreen: View {
         Group {
             if let score = viewModel.pronunciationScore {
                 VStack(spacing: AppSpacing.sm) {
-                    Text("接近度")
+                    Text("Closeness")
                         .font(.callout)
                         .foregroundStyle(.secondary)
 

@@ -222,7 +222,7 @@ open class BaseRealtimeViewModel: ObservableObject {
         guard isMicrophoneEnabled || isRecording else { return }
         logInfo("[BaseRealtimeViewModel] Standalone playback started, microphone disabled")
         await disableMicrophone()
-        showInfoHint("播放历史录音时已关闭麦克风")
+        showInfoHint(String(localized: "The microphone was turned off while past audio plays", bundle: .module))
     }
 
     // MARK: - Setup
@@ -249,7 +249,7 @@ open class BaseRealtimeViewModel: ObservableObject {
                         clearOutputBuffer: false,
                         reason: "audio interruption"
                     )
-                    self.vadState = .error(self.appError?.message ?? "音频被系统中断")
+                    self.vadState = .error(self.appError?.message ?? String(localized: "The system interrupted the audio", bundle: .module))
                 }
             }
         }
@@ -396,7 +396,7 @@ open class BaseRealtimeViewModel: ObservableObject {
         } else {
             setError(.connectionFailed(error.localizedDescription))
         }
-        vadState = .error(appError?.message ?? "未知错误")
+        vadState = .error(appError?.message ?? String(localized: "Unknown error", bundle: .module))
     }
 
     // MARK: - Recording Control
@@ -479,7 +479,7 @@ open class BaseRealtimeViewModel: ObservableObject {
     /// 启用麦克风（VAD自动模式）- 子类可覆盖
     open func enableMicrophone() async {
         guard connectionState == .connected else {
-            setError(.connectionFailed("未连接"))
+            setError(.connectionFailed(String(localized: "Not connected", bundle: .module)))
             return
         }
 
@@ -514,10 +514,10 @@ open class BaseRealtimeViewModel: ObservableObject {
             logError("[BaseRealtimeViewModel] Failed to enable microphone: \(error)")
             if let audioError = error as? AudioError, case .permissionDenied = audioError {
                 setError(.microphonePermissionDenied())
-                vadState = .error(appError?.message ?? "麦克风权限错误")
+                vadState = .error(appError?.message ?? String(localized: "Microphone access error", bundle: .module))
             } else {
-                setError(.unknown("无法访问麦克风: \(error.localizedDescription)"))
-                vadState = .error(appError?.message ?? "麦克风权限错误")
+                setError(.unknown(String(localized: "Couldn’t use the microphone: \(error.localizedDescription)", bundle: .module)))
+                vadState = .error(appError?.message ?? String(localized: "Microphone access error", bundle: .module))
             }
         }
     }
@@ -562,7 +562,7 @@ open class BaseRealtimeViewModel: ObservableObject {
     /// 开始录音（手动模式）- 子类可覆盖
     open func startRecordingManual() async {
         guard connectionState == .connected else {
-            setError(.connectionFailed("未连接"))
+            setError(.connectionFailed(String(localized: "Not connected", bundle: .module)))
             return
         }
 
@@ -593,10 +593,10 @@ open class BaseRealtimeViewModel: ObservableObject {
             logError("[BaseRealtimeViewModel] Failed to start manual recording: \(error)")
             if let audioError = error as? AudioError, case .permissionDenied = audioError {
                 setError(.microphonePermissionDenied())
-                vadState = .error(appError?.message ?? "麦克风权限错误")
+                vadState = .error(appError?.message ?? String(localized: "Microphone access error", bundle: .module))
             } else {
-                setError(.unknown("无法访问麦克风: \(error.localizedDescription)"))
-                vadState = .error(appError?.message ?? "麦克风权限错误")
+                setError(.unknown(String(localized: "Couldn’t use the microphone: \(error.localizedDescription)", bundle: .module)))
+                vadState = .error(appError?.message ?? String(localized: "Microphone access error", bundle: .module))
             }
         }
     }
@@ -632,8 +632,8 @@ open class BaseRealtimeViewModel: ObservableObject {
             }
         } catch {
             logError("[BaseRealtimeViewModel] Failed to stop manual recording: \(error)")
-            setError(.unknown("生成回复失败: \(error.localizedDescription)"))
-            vadState = .error(appError?.message ?? "生成回复失败")
+            setError(.unknown(String(localized: "Couldn’t generate a reply: \(error.localizedDescription)", bundle: .module)))
+            vadState = .error(appError?.message ?? String(localized: "Couldn’t generate a reply", bundle: .module))
         }
     }
 
@@ -660,8 +660,8 @@ open class BaseRealtimeViewModel: ObservableObject {
             clearOutputBuffer: false,
             reason: "recorder failure"
         )
-        setError(.unknown("录音已中断，请重新开启麦克风"))
-        vadState = .error(appError?.message ?? "录音已中断")
+        setError(.unknown(String(localized: "Recording was interrupted. Turn the microphone on again.", bundle: .module)))
+        vadState = .error(appError?.message ?? String(localized: "Recording was interrupted", bundle: .module))
     }
 
     // MARK: - Protected Accessors (子类可用)
@@ -824,7 +824,7 @@ open class BaseRealtimeViewModel: ObservableObject {
 
     private func startNonRealtimeRecording() async {
         guard connectionState == .connected else {
-            setError(.connectionFailed("未开始 Non-Realtime 会话"))
+            setError(.connectionFailed(String(localized: "The Non-Realtime session hasn’t started", bundle: .module)))
             return
         }
 
@@ -847,9 +847,9 @@ open class BaseRealtimeViewModel: ObservableObject {
             if let audioError = error as? AudioError, case .permissionDenied = audioError {
                 setError(.microphonePermissionDenied())
             } else {
-                setError(.unknown("无法访问麦克风: \(error.localizedDescription)"))
+                setError(.unknown(String(localized: "Couldn’t use the microphone: \(error.localizedDescription)", bundle: .module)))
             }
-            vadState = .error(appError?.message ?? "麦克风权限错误")
+            vadState = .error(appError?.message ?? String(localized: "Microphone access error", bundle: .module))
         }
     }
 
@@ -892,13 +892,13 @@ open class BaseRealtimeViewModel: ObservableObject {
             }
         } catch let error as NonRealtimePipelineError {
             setError(.unknown(error.localizedDescription))
-            vadState = .error(appError?.message ?? "非实时处理失败")
+            vadState = .error(appError?.message ?? String(localized: "Non-Realtime processing failed", bundle: .module))
         } catch OpenAITTSError.invalidAPIKey {
             setError(.invalidAPIKey())
-            vadState = .error(appError?.message ?? "API Key 错误")
+            vadState = .error(appError?.message ?? String(localized: "API key error", bundle: .module))
         } catch {
-            setError(.unknown("非实时处理失败: \(error.localizedDescription)"))
-            vadState = .error(appError?.message ?? "非实时处理失败")
+            setError(.unknown(String(localized: "Non-Realtime processing failed: \(error.localizedDescription)", bundle: .module)))
+            vadState = .error(appError?.message ?? String(localized: "Non-Realtime processing failed", bundle: .module))
         }
     }
 
@@ -1086,7 +1086,7 @@ open class BaseRealtimeViewModel: ObservableObject {
             return true
         } catch {
             logError("[\(type(of: self))] SwiftData save failed (\(reason)): \(error)")
-            setError(.unknown("保存记录失败：\(error.localizedDescription)"))
+            setError(.unknown(String(localized: "Couldn’t save the record: \(error.localizedDescription)", bundle: .module)))
             return false
         }
     }
@@ -1286,7 +1286,7 @@ open class BaseRealtimeViewModel: ObservableObject {
     ) async {
         guard let playbackAudio = await resolve() else {
             logError("[\(logScope)] Playback audio unavailable for message \(messageId)")
-            setError(.unknown("该消息没有音频"))
+            setError(.unknown(String(localized: "This message has no audio", bundle: .module)))
             if vadState == .speaking || vadState == .processing || vadState == .awaitingConfirmation {
                 restoreReadyStateAfterResponse()
             }
@@ -1456,7 +1456,7 @@ open class BaseRealtimeViewModel: ObservableObject {
         } catch {
             realtimeClient.setLocalAudioEnabled(false)
             setIsRecording(false)
-            setError(.unknown("恢复录音失败: \(error.localizedDescription)"))
+            setError(.unknown(String(localized: "Couldn’t resume recording: \(error.localizedDescription)", bundle: .module)))
             logError("[\(logScope)] Failed to resume recording after playback: \(error)")
         }
     }
@@ -1679,7 +1679,7 @@ open class BaseRealtimeViewModel: ObservableObject {
         }
         if shouldResumeMicrophone {
             await enableMicrophone()
-            showInfoHint("离开期间麦克风已暂停，现已恢复")
+            showInfoHint(String(localized: "The microphone was paused while you were away and is on again", bundle: .module))
         }
     }
 

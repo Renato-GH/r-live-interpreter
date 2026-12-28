@@ -182,12 +182,12 @@ public final class Logger: ObservableObject {
     /// 日志文件统计（有效行数与大小）；读文件在写队列上执行，不占主线程
     public func persistedLogStats() async -> (lineCount: Int, sizeDescription: String) {
         await fileWriter.read { fileURL, _ in
-            guard let fileURL else { return (0, "未知") }
+            guard let fileURL else { return (0, String(localized: "Unknown", bundle: .module)) }
             let lineCount = Self.persistedLines(of: fileURL).count
             let size = (try? fileURL.resourceValues(forKeys: [.fileSizeKey]))?.fileSize
             let sizeDescription = size.map {
                 ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file)
-            } ?? "未知"
+            } ?? String(localized: "Unknown", bundle: .module)
             return (lineCount, sizeDescription)
         }
     }
@@ -195,7 +195,7 @@ public final class Logger: ObservableObject {
     /// 获取最近的 N 行日志（用于查看 / 复制）
     public func recentLogsContent(count: Int = 200) async -> String {
         await fileWriter.read { fileURL, _ in
-            guard let fileURL else { return "无法读取日志文件" }
+            guard let fileURL else { return String(localized: "Couldn’t read the log file", bundle: .module) }
             return Self.persistedLines(of: fileURL).suffix(count).joined(separator: "\n")
         }
     }
@@ -215,14 +215,14 @@ public final class Logger: ObservableObject {
     /// 获取适合导出的完整诊断内容（含轮转出的上一份日志）
     public func exportContent() async -> String {
         var content = await debugSummary()
-        let fallback = logs.isEmpty ? "暂无日志记录" : logs.map(\.displayString).joined(separator: "\n")
+        let fallback = logs.isEmpty ? String(localized: "No log entries yet", bundle: .module) : logs.map(\.displayString).joined(separator: "\n")
         let fullLog = await fileWriter.read { fileURL, rotatedURL in
             let rotated = rotatedURL.flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
             let current = fileURL.flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
             let combined = rotated + current
             return combined.isEmpty ? fallback : combined
         }
-        content += "\n=== 完整持久化日志 ===\n"
+        content += "\n=== \(String(localized: "Full Saved Log", bundle: .module)) ===\n"
         content += fullLog
         if !content.hasSuffix("\n") {
             content += "\n"
@@ -241,37 +241,37 @@ public final class Logger: ObservableObject {
         let dateFormatter = DateFormatter()
         dateFormatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
 
-        var summary = "=== 调试信息摘要 ===\n"
-        summary += "生成时间: \(dateFormatter.string(from: Date()))\n"
+        var summary = "=== \(String(localized: "Debug Summary", bundle: .module)) ===\n"
+        summary += "\(String(localized: "Created: \(dateFormatter.string(from: Date()))", bundle: .module))\n"
 
         if let deviceInfo = deviceInfoProvider {
-            summary += "设备: \(deviceInfo.deviceModel)\n"
-            summary += "系统: \(deviceInfo.systemVersion)\n"
+            summary += "\(String(localized: "Device: \(deviceInfo.deviceModel)", bundle: .module))\n"
+            summary += "\(String(localized: "System: \(deviceInfo.systemVersion)", bundle: .module))\n"
         } else {
-            summary += "设备: 未知\n"
-            summary += "系统: 未知\n"
+            summary += "\(String(localized: "Device: unknown", bundle: .module))\n"
+            summary += "\(String(localized: "System: unknown", bundle: .module))\n"
         }
 
-        summary += "App 版本: \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "未知")\n"
-        summary += "日志文件: \(getLogFilePath() ?? "未知")\n"
-        summary += "内存日志条数: \(logs.count)\n"
+        summary += "\(String(localized: "App version: \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? String(localized: "Unknown", bundle: .module))", bundle: .module))\n"
+        summary += "\(String(localized: "Log file: \(getLogFilePath() ?? String(localized: "Unknown", bundle: .module))", bundle: .module))\n"
+        summary += "\(String(localized: "Log entries in memory: \(logs.count)", bundle: .module))\n"
         return summary
     }
 
     private nonisolated static func summaryBody(lines: [String]) -> String {
-        var summary = "持久化日志行数: \(lines.count)\n\n"
+        var summary = "\(String(localized: "Saved log lines: \(lines.count)", bundle: .module))\n\n"
 
         // 添加最近的错误
         let recentErrors = lines.compactMap(parseLogLine).filter { $0.level == .error }.suffix(10)
         if !recentErrors.isEmpty {
-            summary += "=== 最近错误 ===\n"
+            summary += "=== \(String(localized: "Recent Errors", bundle: .module)) ===\n"
             for entry in recentErrors {
                 summary += "[\(entry.formattedTime)] \(entry.message)\n"
             }
             summary += "\n"
         }
 
-        summary += "=== 最近日志（最多 300 行）===\n"
+        summary += "=== \(String(localized: "Recent Log (up to 300 lines)", bundle: .module))===\n"
         summary += lines.suffix(300).joined(separator: "\n")
         if !summary.hasSuffix("\n") {
             summary += "\n"

@@ -213,7 +213,7 @@ public enum RealtimeSessionKind: String, CaseIterable, Identifiable, Sendable {
 
     public var localizedName: String {
         switch self {
-        case .voiceAgent: return "普通 Realtime"
+        case .voiceAgent: return String(localized: "Realtime", bundle: .module)
         case .translation: return "Realtime Translate"
         }
     }
@@ -221,9 +221,9 @@ public enum RealtimeSessionKind: String, CaseIterable, Identifiable, Sendable {
     public var description: String {
         switch self {
         case .voiceAgent:
-            return "普通语音会话，使用 response.create 与 assistant turn 生命周期"
+            return String(localized: "Regular voice session. Uses response.create and the assistant turn life cycle", bundle: .module)
         case .translation:
-            return "翻译专线，使用 /v1/realtime/translations 连续翻译音频"
+            return String(localized: "Dedicated translation route. Translates audio continuously with /v1/realtime/translations", bundle: .module)
         }
     }
 }
@@ -248,11 +248,11 @@ public enum AppRoute: String, CaseIterable, Identifiable, Sendable {
     public var description: String {
         switch self {
         case .realtime:
-            return "普通语音会话，可选择 gpt-realtime-2.1-mini / gpt-realtime-2.1"
+            return String(localized: "Regular voice session. Choose gpt-realtime-2.1-mini or gpt-realtime-2.1", bundle: .module)
         case .realtimeTranslate:
-            return "翻译官专线，固定使用 gpt-realtime-translate"
+            return String(localized: "Interpreter only. Always uses gpt-realtime-translate", bundle: .module)
         case .nonRealtime:
-            return "录音提交后转写、文本推理、再朗读"
+            return String(localized: "Transcribes your recording, runs the text model, then reads the result aloud", bundle: .module)
         }
     }
 
@@ -297,11 +297,11 @@ public enum AIProvider: String, CaseIterable, Identifiable, Sendable {
     public var usageDescription: String {
         switch self {
         case .openAI:
-            return "实时语音、转写、朗读与非实时文本默认（gpt-6-luna）"
+            return String(localized: "Live speech, transcription, reading aloud and default Non-Realtime text (gpt-6-luna)", bundle: .module)
         case .deepSeek:
-            return "非实时文本推理备用：deepseek-flash"
+            return String(localized: "Backup for Non-Realtime text: deepseek-flash", bundle: .module)
         case .inception:
-            return "非实时文本推理备用：mercury-3"
+            return String(localized: "Backup for Non-Realtime text: mercury-3", bundle: .module)
         }
     }
 
@@ -346,7 +346,7 @@ public enum TextReasoningLevel: String, CaseIterable, Identifiable, Sendable {
     public var id: String { rawValue }
 
     public var localizedName: String {
-        self == .off ? "不思考" : rawValue
+        self == .off ? String(localized: "No Reasoning", bundle: .module) : rawValue
     }
 
     /// 推理 token 计入 completion 预算，档位越高预留越多，避免正文被挤空
@@ -371,17 +371,17 @@ public enum NoiseReduction: String, CaseIterable, Identifiable, Sendable {
 
     public var localizedName: String {
         switch self {
-        case .disabled: return "关闭"
-        case .nearField: return "近场模式"
-        case .farField: return "远场模式"
+        case .disabled: return String(localized: "Off", bundle: .module)
+        case .nearField: return String(localized: "Near Field", bundle: .module)
+        case .farField: return String(localized: "Far Field", bundle: .module)
         }
     }
 
     public var description: String {
         switch self {
-        case .disabled: return "不进行降噪处理"
-        case .nearField: return "适合手机贴耳、耳麦等近距离使用"
-        case .farField: return "适合桌面、会议室等远距离使用"
+        case .disabled: return String(localized: "No noise reduction", bundle: .module)
+        case .nearField: return String(localized: "For a phone at your ear, a headset and other close use", bundle: .module)
+        case .farField: return String(localized: "For a desk, a meeting room and other distant use", bundle: .module)
         }
     }
 }
@@ -397,17 +397,17 @@ public enum TurnDetectionMode: String, CaseIterable, Identifiable, Sendable {
 
     public var localizedName: String {
         switch self {
-        case .serverVad: return "标准检测"
-        case .semanticVad: return "语义检测"
-        case .disabled: return "关闭"
+        case .serverVad: return String(localized: "Standard Detection", bundle: .module)
+        case .semanticVad: return String(localized: "Semantic Detection", bundle: .module)
+        case .disabled: return String(localized: "Off", bundle: .module)
         }
     }
 
     public var description: String {
         switch self {
-        case .serverVad: return "基于音量检测，可调节阈值和静默时长"
-        case .semanticVad: return "基于语义理解，更智能地判断说话结束"
-        case .disabled: return "关闭自动检测，需手动触发"
+        case .serverVad: return String(localized: "Based on volume. You can adjust the threshold and silence duration", bundle: .module)
+        case .semanticVad: return String(localized: "Based on meaning. Better at judging when you’ve finished speaking", bundle: .module)
+        case .disabled: return String(localized: "Turns off automatic detection. You start each turn yourself", bundle: .module)
         }
     }
 }
@@ -445,16 +445,16 @@ public enum VoiceOption: String, CaseIterable, Identifiable, Sendable {
 
     public var description: String {
         switch self {
-        case .alloy: return "中性、平衡"
-        case .ash: return "温和、专业"
-        case .ballad: return "讲故事风格"
-        case .cedar: return "温暖、亲切"
-        case .coral: return "清晰、友好"
-        case .echo: return "沉稳、成熟"
-        case .marin: return "自然、平衡"
-        case .sage: return "沉稳、权威"
-        case .shimmer: return "明亮、活泼"
-        case .verse: return "富有表现力"
+        case .alloy: return String(localized: "Neutral and balanced", bundle: .module)
+        case .ash: return String(localized: "Gentle and professional", bundle: .module)
+        case .ballad: return String(localized: "Storytelling style", bundle: .module)
+        case .cedar: return String(localized: "Warm and friendly", bundle: .module)
+        case .coral: return String(localized: "Clear and friendly", bundle: .module)
+        case .echo: return String(localized: "Calm and mature", bundle: .module)
+        case .marin: return String(localized: "Natural and balanced", bundle: .module)
+        case .sage: return String(localized: "Calm and authoritative", bundle: .module)
+        case .shimmer: return String(localized: "Bright and lively", bundle: .module)
+        case .verse: return String(localized: "Expressive", bundle: .module)
         }
     }
 
@@ -472,17 +472,17 @@ public enum ConnectionMode: String, CaseIterable, Identifiable, Sendable {
 
     public var localizedName: String {
         switch self {
-        case .webSocket: return "WebSocket (兼容)"
-        case .webRTC: return "WebRTC (推荐)"
+        case .webSocket: return String(localized: "WebSocket (Compatible)", bundle: .module)
+        case .webRTC: return String(localized: "WebRTC (Recommended)", bundle: .module)
         }
     }
 
     public var description: String {
         switch self {
         case .webSocket:
-            return "兼容性更好，但延迟较高"
+            return String(localized: "More compatible, but with a longer delay", bundle: .module)
         case .webRTC:
-            return "延迟更低，移动端首选"
+            return String(localized: "Lower delay. Best for mobile", bundle: .module)
         }
     }
 

@@ -188,11 +188,11 @@ public final class AppSettings: ObservableObject {
         let label: String
         switch maxTokens {
         case ..<100:
-            label = "简短"
+            label = String(localized: "Short", bundle: .module)
         case 100..<200:
-            label = "标准"
+            label = String(localized: "Standard", bundle: .module)
         default:
-            label = "详细"
+            label = String(localized: "Detailed", bundle: .module)
         }
         return "\(maxTokens) tokens · \(label)"
     }
@@ -209,7 +209,7 @@ public final class AppSettings: ObservableObject {
 
     /// VAD 模式描述
     public var vadModeDescription: String {
-        vadAutoMode ? "自动检测语音" : "手动按住说话"
+        vadAutoMode ? String(localized: "Detect Speech Automatically", bundle: .module) : String(localized: "Hold to Talk", bundle: .module)
     }
 
     // MARK: - Speech Speed
@@ -226,11 +226,11 @@ public final class AppSettings: ObservableObject {
     public var speechSpeedDescription: String {
         switch speechSpeed {
         case ..<0.8:
-            return "慢速"
+            return String(localized: "Slow", bundle: .module)
         case 0.8..<1.15:
-            return "标准"
+            return String(localized: "Standard", bundle: .module)
         default:
-            return "快速"
+            return String(localized: "Fast", bundle: .module)
         }
     }
 
@@ -264,11 +264,11 @@ public final class AppSettings: ObservableObject {
         let percentage = Int(messageFontScale * 100)
         switch percentage {
         case ..<100:
-            return "\(percentage)% (小)"
+            return String(localized: "\(percentage)% (Small)", bundle: .module)
         case 100:
-            return "100% (标准)"
+            return String(localized: "\(percentage)% (Standard)", bundle: .module)
         default:
-            return "\(percentage)% (大)"
+            return String(localized: "\(percentage)% (Large)", bundle: .module)
         }
     }
 

@@ -14,10 +14,10 @@ public enum PromptType: String, CaseIterable, Identifiable, Sendable {
 
     public var localizedName: String {
         switch self {
-        case .interpreter: return "翻译官"
-        case .freeTalk: return "自由对话"
-        case .roleplay: return "角色扮演"
-        case .shadowing: return "影子跟读"
+        case .interpreter: return String(localized: "Interpreter", bundle: .module)
+        case .freeTalk: return String(localized: "Free Talk", bundle: .module)
+        case .roleplay: return String(localized: "Roleplay", bundle: .module)
+        case .shadowing: return String(localized: "Shadowing", bundle: .module)
         }
     }
 
@@ -137,6 +137,11 @@ public struct CustomPrompt: Identifiable, Sendable {
     public let createdAt: Date
     public var updatedAt: Date
 
+    /// 界面上显示的名称；默认提示词的名称跟随界面语言，不用保存的 name
+    public var displayName: String {
+        isDefault ? String(localized: "Default", bundle: .module) : name
+    }
+
     public init(
         id: UUID = UUID(),
         type: PromptType,
@@ -237,7 +242,7 @@ public final class PromptManager: ObservableObject {
         for type in PromptType.allCases {
             let prompt = CustomPrompt(
                 type: type,
-                name: "默认",
+                name: String(localized: "Default", bundle: .module),
                 content: type.defaultPrompt,
                 isDefault: true
             )
@@ -260,7 +265,7 @@ public final class PromptManager: ObservableObject {
                 customPrompts.append(
                     CustomPrompt(
                         type: type,
-                        name: "默认",
+                        name: String(localized: "Default", bundle: .module),
                         content: type.defaultPrompt,
                         isDefault: true
                     )
@@ -284,7 +289,7 @@ public final class PromptManager: ObservableObject {
     public func defaultPrompt(for type: PromptType) -> CustomPrompt {
         customPrompts.first { $0.type == type && $0.isDefault }
             ?? customPrompts.first { $0.type == type }
-            ?? CustomPrompt(type: type, name: "默认", content: type.defaultPrompt, isDefault: true)
+            ?? CustomPrompt(type: type, name: String(localized: "Default", bundle: .module), content: type.defaultPrompt, isDefault: true)
     }
 
     /// 获取指定类型当前使用中的提示词；无 active 项时回退默认项

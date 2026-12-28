@@ -75,7 +75,7 @@ public final class AudioPlayerMacOS: NSObject, AudioPlaying, AVAudioPlayerDelega
         player.volume = 1.0
 
         guard player.prepareToPlay() else {
-            throw AudioError.invalidState("音频播放器准备失败")
+            throw AudioError.invalidState(String(localized: "Couldn’t prepare the audio player"))
         }
 
         self.player = player
@@ -86,7 +86,7 @@ public final class AudioPlayerMacOS: NSObject, AudioPlaying, AVAudioPlayerDelega
 
         guard player.play() else {
             stopPlayback(emitState: false)
-            throw AudioError.invalidState("音频播放器启动失败")
+            throw AudioError.invalidState(String(localized: "Couldn’t start the audio player"))
         }
 
         currentState = .playing
@@ -218,7 +218,7 @@ public final class AudioPlayerMacOS: NSObject, AudioPlaying, AVAudioPlayerDelega
 
     private func handleDecodeError(_ errorMessage: String?) {
         stopPlayback(emitState: false)
-        let message = errorMessage ?? "未知解码错误"
+        let message = errorMessage ?? String(localized: "Unknown decoding error")
         currentState = .error(.systemError(message))
         logError("[AudioPlayerMacOS] Decode error: \(message)")
     }

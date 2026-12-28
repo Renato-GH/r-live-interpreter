@@ -26,8 +26,9 @@ struct RealtimeInterpreterApp: App {
         WindowGroup {
             ContentView()
                 .environmentObject(appSettings)
-                .alert("历史记录已重建", isPresented: $showStoreRecoveryAlert) {
-                    Button("好", role: .cancel) {}
+                .environment(\.locale, .interface)
+                .alert("History Was Recreated", isPresented: $showStoreRecoveryAlert) {
+                    Button("OK", role: .cancel) {}
                 } message: {
                     Text(storeRecoveryMessage ?? "")
                 }

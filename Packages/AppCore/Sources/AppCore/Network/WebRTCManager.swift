@@ -22,23 +22,23 @@ public enum WebRTCError: LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .notAvailable:
-            return "WebRTC 不可用"
+            return String(localized: "WebRTC isn’t available", bundle: .module)
         case .connectionFailed(let error):
-            return "WebRTC 连接失败: \(error.localizedDescription)"
+            return String(localized: "WebRTC couldn’t connect: \(error.localizedDescription)", bundle: .module)
         case .invalidSDP:
-            return "无效的 SDP 数据"
+            return String(localized: "Invalid SDP data", bundle: .module)
         case .dataChannelNotOpen:
-            return "DataChannel 未打开"
+            return String(localized: "The DataChannel isn’t open", bundle: .module)
         case .audioTrackCreationFailed:
-            return "音频轨道创建失败"
+            return String(localized: "Couldn’t create the audio track", bundle: .module)
         case .peerConnectionCreationFailed:
-            return "PeerConnection 创建失败"
+            return String(localized: "Couldn’t create the PeerConnection", bundle: .module)
         case .tokenFetchFailed(let error):
-            return "获取 Token 失败: \(error.localizedDescription)"
+            return String(localized: "Couldn’t get a token: \(error.localizedDescription)", bundle: .module)
         case .signalingFailed(let code, let message):
-            return "信令失败 (\(code)): \(message)"
+            return String(localized: "Signaling failed (\(code)): \(message)", bundle: .module)
         case .iceConnectionFailed:
-            return "ICE 连接失败"
+            return String(localized: "ICE couldn’t connect", bundle: .module)
         }
     }
 }
@@ -53,11 +53,11 @@ public enum WebRTCConnectionState: Equatable {
     
     var localizedName: String {
         switch self {
-        case .disconnected: return "未连接"
-        case .connecting: return "连接中..."
-        case .connected: return "已连接"
-        case .reconnecting: return "重连中..."
-        case .failed(let reason): return "失败: \(reason)"
+        case .disconnected: return String(localized: "Not connected", bundle: .module)
+        case .connecting: return String(localized: "Connecting…", bundle: .module)
+        case .connected: return String(localized: "Connected", bundle: .module)
+        case .reconnecting: return String(localized: "Reconnecting…", bundle: .module)
+        case .failed(let reason): return String(localized: "Failed: \(reason)", bundle: .module)
         }
     }
     

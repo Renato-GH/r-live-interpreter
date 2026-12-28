@@ -23,10 +23,10 @@ struct PracticeView: View {
     @State private var showResumeBanner = false
     @State private var practiceSessions: [PracticeSession] = []
 
-    enum PracticeMode: String, CaseIterable {
-        case freeTalk = "自由对话"
-        case roleplay = "角色扮演"
-        case shadowing = "影子跟读"
+    enum PracticeMode: CaseIterable {
+        case freeTalk
+        case roleplay
+        case shadowing
 
         var practiceType: PracticeType {
             switch self {
@@ -54,9 +54,9 @@ struct PracticeView: View {
 
         var description: String {
             switch self {
-            case .freeTalk: return "无主题限制，自由练习口语"
-            case .roleplay: return "在预设场景中扮演角色对话"
-            case .shadowing: return "AI 朗读，你跟读并获取反馈"
+            case .freeTalk: return String(localized: "Practice speaking freely on any topic")
+            case .roleplay: return String(localized: "Play a role in a preset scenario")
+            case .shadowing: return String(localized: "The AI reads aloud, you repeat it and get feedback")
             }
         }
     }
@@ -134,14 +134,14 @@ struct PracticeView: View {
         HStack(spacing: AppSpacing.sm) {
             Picker("", selection: $selectedMode) {
                 ForEach(PracticeMode.allCases, id: \.self) { mode in
-                    Label(mode.rawValue, systemImage: mode.icon).tag(mode)
+                    Label(mode.practiceType.localizedName, systemImage: mode.icon).tag(mode)
                 }
             }
             .pickerStyle(.segmented)
 
             Menu {
                 Button(action: { resumeLastSession() }) {
-                    Label("继续上次", systemImage: "arrow.counterclockwise")
+                    Label("Resume Last Session", systemImage: "arrow.counterclockwise")
                 }
                 .disabled(lastResumableSession == nil)
             } label: {
@@ -233,7 +233,7 @@ private struct ResumeSessionBanner: View {
 
             Spacer()
 
-            Button("继续", action: onResume)
+            Button("Continue", action: onResume)
                 .buttonStyle(.borderedProminent)
                 .controlSize(.small)
 
@@ -252,7 +252,7 @@ private struct ResumeSessionBanner: View {
 
     private func timeAgoString(from date: Date) -> String {
         let formatter = RelativeDateTimeFormatter()
-        formatter.locale = Locale(identifier: "zh_CN")
+        formatter.locale = .interface
         formatter.unitsStyle = .short
         return formatter.localizedString(for: date, relativeTo: Date())
     }

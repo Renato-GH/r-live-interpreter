@@ -33,10 +33,11 @@ struct RealtimeInterpreterMacApp: App {
         WindowGroup {
             ContentView()
                 .environmentObject(appSettings)
+                .environment(\.locale, .interface)
                 .environment(\.shareService, serviceContainer.shareService)
                 .environment(\.deviceInfo, serviceContainer.deviceInfo)
-                .alert("历史记录已重建", isPresented: $showStoreRecoveryAlert) {
-                    Button("好", role: .cancel) {}
+                .alert("History Was Recreated", isPresented: $showStoreRecoveryAlert) {
+                    Button("OK", role: .cancel) {}
                 } message: {
                     Text(storeRecoveryMessage ?? "")
                 }
@@ -47,24 +48,24 @@ struct RealtimeInterpreterMacApp: App {
         .windowResizability(.contentMinSize)
         .commands {
             CommandGroup(replacing: .appSettings) {
-                Button("设置…") {
+                Button("Settings…") {
                     NotificationCenter.default.post(name: .appNavigateToSettings, object: nil)
                 }
                 .keyboardShortcut(",", modifiers: .command)
             }
 
             CommandGroup(after: .toolbar) {
-                Button("增大字体") {
+                Button("Make Text Bigger") {
                     appSettings.increaseFontScale()
                 }
                 .keyboardShortcut("+", modifiers: .command)
 
-                Button("减小字体") {
+                Button("Make Text Smaller") {
                     appSettings.decreaseFontScale()
                 }
                 .keyboardShortcut("-", modifiers: .command)
 
-                Button("重置字体") {
+                Button("Reset Text Size") {
                     appSettings.resetFontScale()
                 }
                 .keyboardShortcut("0", modifiers: .command)

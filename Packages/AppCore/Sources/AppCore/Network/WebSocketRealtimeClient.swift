@@ -468,12 +468,12 @@ public final class WebSocketRealtimeClient: ObservableObject {
                     var errorDetails: [String] = []
                     if let details = resp["status_details"] as? [String: Any],
                        let error = details["error"] as? [String: Any] {
-                        if let code = error["code"] as? String { errorDetails.append("代码: \(code)") }
-                        if let msg = error["message"] as? String { errorDetails.append("详情: \(msg)") }
+                        if let code = error["code"] as? String { errorDetails.append(String(localized: "Code: \(code)", bundle: .module)) }
+                        if let msg = error["message"] as? String { errorDetails.append(String(localized: "Details: \(msg)", bundle: .module)) }
                     }
                     let userMessage = errorDetails.isEmpty
-                        ? "服务器响应失败，请稍后重试"
-                        : "生成回复失败: \(errorDetails.joined(separator: ", "))"
+                        ? String(localized: "The server failed to respond. Try again later.", bundle: .module)
+                        : String(localized: "Couldn’t generate a reply: \(errorDetails.joined(separator: ", "))", bundle: .module)
                     logError("[WebSocketClient] Response failed - \(userMessage)")
                     errorMessage = userMessage
                 }
@@ -518,14 +518,14 @@ public final class WebSocketRealtimeClient: ObservableObject {
         } else if let statusCode, statusCode != 101 {
             connectFailure = RealtimeError.connectionFailed(underlying: NSError(
                 domain: "WebSocketClient", code: statusCode,
-                userInfo: [NSLocalizedDescriptionKey: "握手失败 (HTTP \(statusCode))"]
+                userInfo: [NSLocalizedDescriptionKey: String(localized: "Handshake failed (HTTP \(statusCode))", bundle: .module)]
             ))
         } else if let error {
             connectFailure = RealtimeError.connectionFailed(underlying: error)
         } else {
             connectFailure = RealtimeError.connectionFailed(underlying: NSError(
                 domain: "WebSocketClient", code: -4,
-                userInfo: [NSLocalizedDescriptionKey: "连接在握手阶段被关闭"]
+                userInfo: [NSLocalizedDescriptionKey: String(localized: "The connection was closed during the handshake", bundle: .module)]
             ))
         }
         logError("[WebSocketClient] Handshake failed status=\(statusCode.map(String.init) ?? "nil") error=\(error?.localizedDescription ?? "nil")")
@@ -564,7 +564,7 @@ public final class WebSocketRealtimeClient: ObservableObject {
         try ensureCurrentAttempt(generation)
         if let connectFailure { throw connectFailure }
         if connectionState == .connected { return }
-        throw RealtimeError.connectionFailed(underlying: NSError(domain: "WebSocketClient", code: -1, userInfo: [NSLocalizedDescriptionKey: "连接超时"]))
+        throw RealtimeError.connectionFailed(underlying: NSError(domain: "WebSocketClient", code: -1, userInfo: [NSLocalizedDescriptionKey: String(localized: "The connection timed out", bundle: .module)]))
     }
 
     private func ensureCurrentAttempt(_ generation: UInt64) throws {

@@ -428,7 +428,7 @@ public class ConversationPracticeViewModel: BaseRealtimeViewModel {
                 extraInstructions: realtimeExtraInstructions(targetLanguage: language)
             )
         } catch {
-            setError(.unknown("更新会话失败: \(error.localizedDescription)"))
+            setError(.unknown(String(localized: "Couldn’t update the session: \(error.localizedDescription)", bundle: .module)))
         }
     }
 

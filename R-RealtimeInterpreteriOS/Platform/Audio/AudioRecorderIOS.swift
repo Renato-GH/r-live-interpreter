@@ -75,7 +75,7 @@ public final class AudioRecorderIOS: NSObject, AudioRecording {
             currentState = .idle
         }
         guard currentState == .idle else {
-            throw AudioError.invalidState("当前状态无法准备录音: \(currentState)")
+            throw AudioError.invalidState(String(localized: "Can’t prepare to record in the current state: \(String(describing: currentState))"))
         }
 
         currentState = .preparing
@@ -208,7 +208,7 @@ public final class AudioRecorderIOS: NSObject, AudioRecording {
             }
             try await setupAudioEngine()
             guard let engine = audioEngine else {
-                throw AudioError.invalidState("音频引擎未初始化")
+                throw AudioError.invalidState(String(localized: "The audio engine isn’t ready"))
             }
             // 重建期间录音可能已被停止，此时不再重启
             guard currentState == .recording else {
@@ -221,18 +221,18 @@ public final class AudioRecorderIOS: NSObject, AudioRecording {
         } catch {
             teardownAudioEngine()
             logError("[AudioRecorderIOS] Failed to rebuild audio engine after \(reason): \(error)")
-            currentState = .error(.systemError("音频设备变化后无法继续录音: \(error.localizedDescription)"))
+            currentState = .error(.systemError(String(localized: "Couldn’t keep recording after the audio device changed: \(error.localizedDescription)")))
         }
     }
 
     // MARK: - Start Recording
     public func startRecording() async throws {
         guard currentState == .idle else {
-            throw AudioError.invalidState("当前状态无法开始录音: \(currentState)")
+            throw AudioError.invalidState(String(localized: "Can’t start recording in the current state: \(String(describing: currentState))"))
         }
 
         guard let engine = audioEngine else {
-            throw AudioError.invalidState("音频引擎未初始化")
+            throw AudioError.invalidState(String(localized: "The audio engine isn’t ready"))
         }
 
         // 激活音频处理器

@@ -15,8 +15,8 @@ struct DebugInfoView: View {
     /// 本次导出的临时文件，分享面板关闭后删除
     @State private var exportFileURL: URL?
     /// 日志文件统计异步读取后缓存：body 随每条新日志重绘，不能在其中读文件
-    @State private var persistedLineCountText = "计算中..."
-    @State private var logSizeText = "计算中..."
+    @State private var persistedLineCountText = String(localized: "Calculating…")
+    @State private var logSizeText = String(localized: "Calculating…")
 
     /// 复制到剪贴板的日志只留在本机（不进 Universal Clipboard），并在此时长后过期
     private static let pasteboardExpiration: TimeInterval = 10 * 60
@@ -25,10 +25,10 @@ struct DebugInfoView: View {
     // MARK: - Export Logs
     @MainActor
     private func exportLogs() async {
-        var content = "=== RealtimeInterpreter 日志导出 ===\n"
-        content += "时间: \(Date())\n"
-        content += "设备: \(UIDevice.current.model)\n"
-        content += "系统: iOS \(UIDevice.current.systemVersion)\n"
+        var content = "=== \(String(localized: "RealtimeInterpreter Log Export")) ===\n"
+        content += "\(String(localized: "Time: \(String(describing: Date()))"))\n"
+        content += "\(String(localized: "Device: \(UIDevice.current.model)"))\n"
+        content += "\(String(localized: "System: iOS \(UIDevice.current.systemVersion)"))\n"
         content += "\n"
         content += await logger.exportContent()
 
@@ -78,57 +78,57 @@ struct DebugInfoView: View {
 
     private func refreshStats() async {
         let stats = await logger.persistedLogStats()
-        persistedLineCountText = "\(stats.lineCount) 行"
+        persistedLineCountText = String(localized: "\(stats.lineCount) lines")
         logSizeText = stats.sizeDescription
     }
 
     var body: some View {
         List {
             // MARK: - 实时状态
-            Section("实时状态") {
-                StatusRow(title: "调试模式", value: logger.isDebugModeEnabled ? "已开启" : "已关闭", isEnabled: logger.isDebugModeEnabled)
-                StatusRow(title: "持久化日志", value: persistedLineCountText, isEnabled: true)
-                StatusRow(title: "内存日志", value: "\(logger.logs.count) 条", isEnabled: true)
-                StatusRow(title: "日志大小", value: logSizeText, isEnabled: true)
+            Section("Live Status") {
+                StatusRow(title: "Debug Mode", value: logger.isDebugModeEnabled ? String(localized: "On") : String(localized: "Off"), isEnabled: logger.isDebugModeEnabled)
+                StatusRow(title: "Saved Log", value: persistedLineCountText, isEnabled: true)
+                StatusRow(title: "Log in Memory", value: String(localized: "\(logger.logs.count) entries"), isEnabled: true)
+                StatusRow(title: "Log Size", value: logSizeText, isEnabled: true)
 
                 if let logPath = logger.getLogFilePath() {
-                    StatusRow(title: "日志文件", value: logPath, isEnabled: true)
+                    StatusRow(title: "Log File", value: logPath, isEnabled: true)
                 }
             }
             
             // MARK: - 日志操作
-            Section("日志操作") {
-                Button("复制最近日志") {
+            Section("Log Actions") {
+                Button("Copy Recent Log") {
                     Task { copyToPasteboard(await logger.recentLogsContent(count: 300)) }
                 }
 
-                Button("复制完整摘要") {
+                Button("Copy Full Summary") {
                     Task { copyToPasteboard(await logger.debugSummary()) }
                 }
 
-                Button("导出日志内容...") {
+                Button("Export Log…") {
                     Task { await exportLogs() }
                 }
 
-                Button("清除所有日志", role: .destructive) {
+                Button("Clear All Logs", role: .destructive) {
                     showingClearConfirmation = true
                 }
             }
 
             // MARK: - Log Preview
-            Section("日志预览") {
-                Toggle("显示实时日志", isOn: $logger.isDebugModeEnabled)
+            Section("Log Preview") {
+                Toggle("Show Live Log", isOn: $logger.isDebugModeEnabled)
 
-                Text("日志始终会写入文件。此开关只控制是否在本页面下方显示最近 50 条日志，便于现场观察。")
+                Text("The log is always written to a file. This switch only controls whether the last 50 entries are shown below.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
             
             // MARK: - 实时日志（仅调试模式）
             if logger.isDebugModeEnabled {
-                Section("实时日志（最近 50 条）") {
+                Section("Live Log (Last 50 Entries)") {
                     if logger.logs.isEmpty {
-                        Text("暂无日志")
+                        Text("No Log Entries Yet")
                             .foregroundStyle(.secondary)
                     } else {
                         ForEach(logger.logs.suffix(50).reversed()) { entry in
@@ -138,7 +138,7 @@ struct DebugInfoView: View {
                 }
             }
         }
-        .navigationTitle("调试信息")
+        .navigationTitle("Debug Info")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
@@ -148,14 +148,14 @@ struct DebugInfoView: View {
         .sheet(isPresented: $showingShareSheet, onDismiss: removeExportFile) {
             ShareSheet(items: [shareContent])
         }
-        .alert("确认清除", isPresented: $showingClearConfirmation) {
-            Button("取消", role: .cancel) {}
-            Button("清除", role: .destructive) {
+        .alert("Clear All Logs?", isPresented: $showingClearConfirmation) {
+            Button("Cancel", role: .cancel) {}
+            Button("Clear", role: .destructive) {
                 logger.clearLogs()
                 Task { await refreshStats() }
             }
         } message: {
-            Text("这将清除所有日志记录，无法恢复。确定要继续吗？")
+            Text("This deletes all log entries. You can’t undo this. Continue?")
         }
     }
 
@@ -168,7 +168,7 @@ struct DebugInfoView: View {
 
 // MARK: - Status Row
 private struct StatusRow: View {
-    let title: String
+    let title: LocalizedStringKey
     let value: String
     let isEnabled: Bool
     
@@ -228,7 +228,7 @@ struct ShareSheet: View {
     
     var body: some View {
         // macOS 暂不实现分享功能
-        Text("请复制日志内容")
+        Text("Copy the log text")
     }
 }
 #endif

@@ -15,11 +15,11 @@ struct DebugInfoView: View {
     /// 由用户在保存面板中选择位置写出；不再在 Documents/temp 留下无人清理的副本，也不再整份进剪贴板
     @MainActor
     private func exportLogs() async {
-        var content = "=== RealtimeInterpreter 日志导出 ===\n"
-        content += "时间: \(Date())\n"
+        var content = "=== \(String(localized: "RealtimeInterpreter Log Export")) ===\n"
+        content += "\(String(localized: "Time: \(String(describing: Date()))"))\n"
         if let deviceInfo = deviceInfo {
-            content += "设备: \(deviceInfo.deviceModel)\n"
-            content += "系统: macOS \(deviceInfo.systemVersion)\n"
+            content += "\(String(localized: "Device: \(deviceInfo.deviceModel)"))\n"
+            content += "\(String(localized: "System: macOS \(deviceInfo.systemVersion)"))\n"
         }
         content += "\n"
 
@@ -56,57 +56,57 @@ struct DebugInfoView: View {
     var body: some View {
         List {
             // MARK: - 实时状态
-            Section("实时状态") {
-                StatusRow(title: "调试模式", value: logger.isDebugModeEnabled ? "已开启" : "已关闭", isEnabled: logger.isDebugModeEnabled)
-                StatusRow(title: "日志条数", value: "\(logger.logs.count)", isEnabled: true)
+            Section("Live Status") {
+                StatusRow(title: "Debug Mode", value: logger.isDebugModeEnabled ? String(localized: "On") : String(localized: "Off"), isEnabled: logger.isDebugModeEnabled)
+                StatusRow(title: "Log Entries", value: "\(logger.logs.count)", isEnabled: true)
 
                 if let logPath = logger.getLogFilePath() {
-                    StatusRow(title: "日志文件", value: logPath, isEnabled: true)
+                    StatusRow(title: "Log File", value: logPath, isEnabled: true)
                 }
             }
 
             // MARK: - 控制开关
-            Section("调试选项") {
-                Toggle("启用调试模式", isOn: $logger.isDebugModeEnabled)
+            Section("Debug Options") {
+                Toggle("Turn On Debug Mode", isOn: $logger.isDebugModeEnabled)
 
                 if logger.isDebugModeEnabled {
-                    Text("调试模式开启后，会显示详细的连接和音频状态")
+                    Text("Debug mode shows detailed connection and audio status")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
             }
 
             // MARK: - 日志操作
-            Section("日志操作") {
+            Section("Log Actions") {
                 // macOS: 显示日志内容供手动复制
                 // 目的页在出现时才异步读文件：NavigationLink 的目的视图随本页 body 一起构建，
                 // 而本页随每条新日志重绘
-                NavigationLink("查看最近日志") {
-                    LogContentView(title: "最近日志") { await Logger.shared.recentLogsContent(count: 100) }
+                NavigationLink("View Recent Log") {
+                    LogContentView(title: "Recent Log") { await Logger.shared.recentLogsContent(count: 100) }
                 }
 
-                NavigationLink("查看完整摘要") {
-                    LogContentView(title: "调试摘要") { await Logger.shared.debugSummary() }
+                NavigationLink("View Full Summary") {
+                    LogContentView(title: "Debug Summary") { await Logger.shared.debugSummary() }
                 }
 
-                Button("导出日志内容...") {
+                Button("Export Log…") {
                     Task { await exportLogs() }
                 }
 
-                Button("复制到剪贴板") {
+                Button("Copy to Clipboard") {
                     Task { shareService?.copyToClipboard(await logger.debugSummary()) }
                 }
 
-                Button("清除所有日志", role: .destructive) {
+                Button("Clear All Logs", role: .destructive) {
                     showingClearConfirmation = true
                 }
             }
 
             // MARK: - 实时日志（仅调试模式）
             if logger.isDebugModeEnabled {
-                Section("实时日志（最近 50 条）") {
+                Section("Live Log (Last 50 Entries)") {
                     if logger.logs.isEmpty {
-                        Text("暂无日志")
+                        Text("No Log Entries Yet")
                             .foregroundStyle(.secondary)
                     } else {
                         ForEach(logger.logs.suffix(50).reversed()) { entry in
@@ -116,14 +116,14 @@ struct DebugInfoView: View {
                 }
             }
         }
-        .navigationTitle("调试信息")
-        .alert("确认清除", isPresented: $showingClearConfirmation) {
-            Button("取消", role: .cancel) {}
-            Button("清除", role: .destructive) {
+        .navigationTitle("Debug Info")
+        .alert("Clear All Logs?", isPresented: $showingClearConfirmation) {
+            Button("Cancel", role: .cancel) {}
+            Button("Clear", role: .destructive) {
                 logger.clearLogs()
             }
         } message: {
-            Text("这将清除所有日志记录，无法恢复。确定要继续吗？")
+            Text("This deletes all log entries. You can’t undo this. Continue?")
         }
     }
 }
@@ -131,9 +131,9 @@ struct DebugInfoView: View {
 // MARK: - Log Content View
 /// 日志全文视图：出现时异步加载，不在父视图 body 中读文件
 private struct LogContentView: View {
-    let title: String
+    let title: LocalizedStringKey
     let load: @MainActor () async -> String
-    @State private var content = "加载中..."
+    @State private var content = String(localized: "Loading…")
 
     var body: some View {
         ScrollView {
@@ -151,7 +151,7 @@ private struct LogContentView: View {
 
 // MARK: - Status Row
 private struct StatusRow: View {
-    let title: String
+    let title: LocalizedStringKey
     let value: String
     let isEnabled: Bool
 

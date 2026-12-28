@@ -64,7 +64,7 @@ public enum KeychainStore {
         public var errorDescription: String? {
             switch self {
             case .unhandledStatus(let status):
-                return "Keychain 操作失败: \(status)"
+                return String(localized: "Keychain error: \(String(status))", bundle: .module)
             }
         }
     }

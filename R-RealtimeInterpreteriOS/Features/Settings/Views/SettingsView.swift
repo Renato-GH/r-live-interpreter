@@ -28,7 +28,7 @@ struct SettingsView: View {
                         ) {
                             selectedProvider = provider
                             providerAPIKeyInput = ""
-                            providerAPIKeyStatus = providersWithAPIKey.contains(provider) ? "已保存" : "未保存"
+                            providerAPIKeyStatus = providersWithAPIKey.contains(provider) ? String(localized: "Saved") : String(localized: "Not saved")
                         }
                     }
 
@@ -42,22 +42,22 @@ struct SettingsView: View {
                     SecureField("\(selectedProvider.localizedName) API Key", text: $providerAPIKeyInput)
                     #endif
 
-                    Button("保存 \(selectedProvider.localizedName) API Key") {
+                    Button("Save \(selectedProvider.localizedName) API Key") {
                         saveProviderAPIKey()
                     }
 
-                    Button("删除 \(selectedProvider.localizedName) API Key", role: .destructive) {
+                    Button("Delete \(selectedProvider.localizedName) API Key", role: .destructive) {
                         deleteProviderAPIKey()
                     }
                 } header: {
-                    Text("服务商")
+                    Text("Providers")
                 } footer: {
                     Text(providerAPIKeyFooterText)
                 }
 
                 Section {
                     Picker(
-                        "默认线路",
+                        "Default Route",
                         selection: Binding(
                             get: { settings.appRoute },
                             set: { settings.appRoute = $0 }
@@ -70,13 +70,13 @@ struct SettingsView: View {
                     .pickerStyle(.segmented)
 
                     HStack {
-                        Text("当前默认")
+                        Text("Current Default")
                         Spacer()
                         Text(settings.appRoute.localizedName)
                             .foregroundStyle(.secondary)
                     }
                 } header: {
-                    Text("线路")
+                    Text("Route")
                 } footer: {
                     Text(settings.appRoute.description)
                 }
@@ -94,14 +94,14 @@ struct SettingsView: View {
                         }
                     }
                 } header: {
-                    Text("Realtime 对话模型")
+                    Text("Realtime Conversation Model")
                 } footer: {
-                    Text("普通 Realtime 可选 gpt-realtime-2.1-mini（默认）/ gpt-realtime-2.1（高质量）；Realtime Translate 固定使用 gpt-realtime-translate。")
+                    Text("Realtime can use gpt-realtime-2.1-mini (default) or gpt-realtime-2.1 (high quality). Realtime Translate always uses gpt-realtime-translate.")
                 }
 
                 Section {
                     Picker(
-                        "文本模型",
+                        "Text Model",
                         selection: Binding(
                             get: { settings.textFallbackProvider },
                             set: { settings.textFallbackProvider = $0 }
@@ -113,16 +113,16 @@ struct SettingsView: View {
                     }
 
                     HStack(alignment: .top) {
-                        Text("备用策略")
+                        Text("Backup Order")
                         Spacer()
                         Text(settings.textFallbackDescription)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.trailing)
                     }
                 } header: {
-                    Text("非实时文本模型")
+                    Text("Non-Realtime Text Model")
                 } footer: {
-                    Text("只用于录音提交后的文本推理，不参与 OpenAI Realtime 实时语音主链路。选中的排第一，其余按顺序备用。")
+                    Text("Only used for text after a recording is submitted, not for live OpenAI Realtime speech. Your choice goes first and the others are backups.")
                 }
 
                 Section {
@@ -137,14 +137,14 @@ struct SettingsView: View {
                         }
                     }
                 } header: {
-                    Text("推理强度")
+                    Text("Reasoning Effort")
                 } footer: {
-                    Text("各家档位不通用。gpt-6-luna 和 deepseek-flash 可以不思考，mercury-3 最低是 instant。档位越高越慢，回答长度之外会多预留推理 token。")
+                    Text("Each provider has its own levels. gpt-6-luna and deepseek-flash can skip reasoning, and the lowest level for mercury-3 is instant. Higher levels are slower and set aside extra reasoning tokens on top of the reply length.")
                 }
 
                 Section {
                     HStack(alignment: .top) {
-                        Text("录音转写")
+                        Text("Recording Transcription")
                         Spacer()
                         Text(TranscribeModel.nonRealtimeFallbackDescription)
                             .foregroundStyle(.secondary)
@@ -152,22 +152,22 @@ struct SettingsView: View {
                     }
 
                     HStack(alignment: .top) {
-                        Text("补充朗读")
+                        Text("Extra Speech")
                         Spacer()
                         Text(TTSModel.fallbackDescription)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.trailing)
                     }
                 } header: {
-                    Text("非实时转写与朗读")
+                    Text("Non-Realtime Transcription and Speech")
                 } footer: {
-                    Text("固定按顺序使用，前一个失败自动换下一个。朗读只用于 Realtime 未生成音频的文本，不会对已有音频再次合成。")
+                    Text("Used in a fixed order. If one fails, the next takes over. Speech is only created for text that Realtime didn’t turn into audio.")
                 }
 
                 // 自动播放
                 Section {
                     Toggle(
-                        "自动播放译文",
+                        "Play Translations Automatically",
                         isOn: Binding(
                             get: { settings.autoPlayEnabled },
                             set: { settings.autoPlayEnabled = $0 }
@@ -175,17 +175,17 @@ struct SettingsView: View {
                     )
                     .disabled(settings.isLiveWebRTCAudio)
                 } header: {
-                    Text("语音设置")
+                    Text("Voice Settings")
                 } footer: {
                     Text(settings.isLiveWebRTCAudio
-                         ? "WebRTC 模式下 AI 音频由服务器直接播放，无法缓存，此设置仅对 WebSocket 模式生效"
-                         : "开启后自动播放译文语音")
+                         ? "In WebRTC mode the server plays AI audio directly, so it can’t be saved. This setting only works in WebSocket mode"
+                         : "Plays each translation aloud when it’s ready")
                 }
 
                 // 语言选择
                 Section {
                     Picker(
-                        "我的语言",
+                        "My Language",
                         selection: Binding(
                             get: { settings.sourceLanguage },
                             set: { settings.sourceLanguage = $0 }
@@ -200,7 +200,7 @@ struct SettingsView: View {
                     }
 
                     Picker(
-                        "对方语言",
+                        "Other Person’s Language",
                         selection: Binding(
                             get: { settings.targetLanguage },
                             set: { settings.targetLanguage = $0 }
@@ -214,16 +214,16 @@ struct SettingsView: View {
                         }
                     }
                 } header: {
-                    Text("翻译语言")
+                    Text("Languages")
                 } footer: {
                     Text(settings.appRoute == .realtimeTranslate
-                         ? "此线路为单向翻译：无论你说哪种语言，译文都固定输出为「对方语言」。如需双向口译（识别你的语言并翻成另一方），请改用「普通 Realtime」线路。"
-                         : "选择你说话的语言和想要翻译成的语言")
+                         ? "This route translates one way only. Whichever language you speak, the translation is always in “Other Person’s Language”. For two-way interpreting, which detects your language and translates into the other one, use the “Realtime” route."
+                         : "Choose the language you speak and the one to translate into")
                 }
 
                 // 语音设置
                 Section {
-                    Picker("音色", selection: Binding(
+                    Picker("Voice Style", selection: Binding(
                         get: { settings.selectedVoice },
                         set: { settings.selectedVoice = $0 }
                     )) {
@@ -231,7 +231,7 @@ struct SettingsView: View {
                             HStack {
                                 Text(voice.localizedName)
                                 if voice.isDefault {
-                                    Text("推荐")
+                                    Text("Recommended")
                                         .font(.callout)
                                         .foregroundStyle(.secondary)
                                 }
@@ -245,16 +245,16 @@ struct SettingsView: View {
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 } header: {
-                    Text("语音音色")
+                    Text("Voice")
                 } footer: {
-                    Text("Realtime Translate 线路使用动态语音适配，自定义音色不生效。此设置对 Realtime 和 Non-Realtime 线路有效。")
+                    Text("Realtime Translate adapts the voice as it goes, so a custom voice has no effect there. This setting works with Realtime and Non-Realtime.")
                 }
 
                 // 语音播放速度
                 Section {
                     VStack(alignment: .leading, spacing: AppSpacing.sm) {
                         HStack {
-                            Text("语速")
+                            Text("Speed")
                                 .font(.callout)
                                 .foregroundStyle(.secondary)
                             Spacer()
@@ -274,7 +274,7 @@ struct SettingsView: View {
                         )
 
                         HStack {
-                            Text("慢")
+                            Text("Slower")
                                 .font(.callout)
                                 .foregroundStyle(.secondary)
                             Spacer()
@@ -282,15 +282,15 @@ struct SettingsView: View {
                                 .font(.callout)
                                 .foregroundColor(.brand)
                             Spacer()
-                            Text("快")
+                            Text("Faster")
                                 .font(.callout)
                                 .foregroundStyle(.secondary)
                         }
                     }
                 } header: {
-                    Text("语音速度")
+                    Text("Speech Speed")
                 } footer: {
-                    Text("调节 AI 语音的播放速度，范围 0.25x - 3.00x，下次连接时生效")
+                    Text("Changes how fast the AI speaks, from 0.25x to 3.00x. Takes effect the next time you connect")
                 }
 
                 // VAD 模式选择
@@ -320,9 +320,9 @@ struct SettingsView: View {
                         // 实际生效的服务端 VAD 阈值是下方「语音活动检测阈值」设置
                     }
                 } header: {
-                    Text("语音输入模式")
+                    Text("Voice Input Mode")
                 } footer: {
-                    Text(settings.vadAutoMode ? "自动模式：AI自动检测语音开始和结束" : "手动模式：按住麦克风说话，松开发送")
+                    Text(settings.vadAutoMode ? "Automatic: the AI detects when you start and stop speaking" : "Manual: hold the microphone to talk, and release it to send")
                 }
 
                 // 回答长度
@@ -355,9 +355,9 @@ struct SettingsView: View {
                         )
                     }
                 } header: {
-                    Text("回答长度")
+                    Text("Reply Length")
                 } footer: {
-                    Text("调节 AI 回答的详细程度，数值越大回答越长")
+                    Text("Controls how detailed AI replies are. A higher number means longer replies")
                 }
 
                 // 连接模式
@@ -375,46 +375,46 @@ struct SettingsView: View {
 
                     // 功能差异说明
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("功能对比")
+                        Text("Feature Comparison")
                             .font(.callout)
                             .foregroundStyle(.secondary)
                             .padding(.top, 8)
 
                         VStack(alignment: .leading, spacing: 6) {
                             FeatureComparisonRow(
-                                feature: "低延迟实时翻译",
+                                feature: "Live translation",
                                 webRTC: true,
                                 webSocket: true
                             )
                             FeatureComparisonRow(
-                                feature: "AI 消息朗读",
+                                feature: "Read aloud",
                                 webRTC: false,
                                 webSocket: true
                             )
                             FeatureComparisonRow(
-                                feature: "历史音频回放",
+                                feature: "Replay history",
                                 webRTC: false,
                                 webSocket: true
                             )
                             FeatureComparisonRow(
-                                feature: "影子跟读重播",
+                                feature: "Replay shadowing",
                                 webRTC: false,
                                 webSocket: true
                             )
                         }
 
                         Text(settings.connectionMode == .webRTC
-                             ? "推荐：实时翻译、会议同传"
-                             : "推荐：口语练习、听力训练、需要回放的场景"
+                             ? "Best for live translation and interpreting at meetings"
+                             : "Best for speaking practice, listening practice and anything you want to replay"
                         )
                         .font(.statusLabel2)
                         .foregroundStyle(Color.brand)
                         .padding(.top, 4)
                     }
                 } header: {
-                    Text("连接模式")
+                    Text("Connection Mode")
                 } footer: {
-                    Text("WebRTC 延迟更低，WebSocket 功能完整。当前使用：\(settings.connectionModeDescription)")
+                    Text("WebRTC has a lower delay. WebSocket has every feature. Now using: \(settings.connectionModeDescription)")
                 }
 
                 // 高级 API 参数
@@ -428,7 +428,7 @@ struct SettingsView: View {
                             set: { settings.noiseReduction = $0 }
                         ),
                         label: HStack {
-                            Text("噪声抑制")
+                            Text("Noise Reduction")
                         }
                     ) {
                         ForEach(NoiseReduction.allCases) { mode in
@@ -443,7 +443,7 @@ struct SettingsView: View {
                             set: { settings.turnDetectionMode = $0 }
                         ),
                         label: HStack {
-                            Text("轮次检测")
+                            Text("Turn Detection")
                         }
                     ) {
                         ForEach(TurnDetectionMode.allCases) { mode in
@@ -456,7 +456,7 @@ struct SettingsView: View {
                         // 检测阈值
                         VStack(alignment: .leading, spacing: AppSpacing.sm) {
                             HStack {
-                                Text("检测阈值")
+                                Text("Detection Threshold")
                                     .font(.body)
                                 Spacer()
                                 Text(String(format: "%.2f", settings.turnDetectionThreshold))
@@ -475,11 +475,11 @@ struct SettingsView: View {
                             )
 
                             HStack {
-                                Text("低")
+                                Text("Low")
                                     .font(.callout)
                                     .foregroundStyle(.secondary)
                                 Spacer()
-                                Text("高")
+                                Text("High")
                                     .font(.callout)
                                     .foregroundStyle(.secondary)
                             }
@@ -488,7 +488,7 @@ struct SettingsView: View {
                         // 前缀填充
                         VStack(alignment: .leading, spacing: AppSpacing.sm) {
                             HStack {
-                                Text("前缀填充")
+                                Text("Prefix Padding")
                                     .font(.body)
                                 Spacer()
                                 Text("\(settings.prefixPaddingMs) ms")
@@ -520,7 +520,7 @@ struct SettingsView: View {
                         // 静默时长
                         VStack(alignment: .leading, spacing: AppSpacing.sm) {
                             HStack {
-                                Text("静默时长")
+                                Text("Silence Duration")
                                     .font(.body)
                                 Spacer()
                                 Text("\(settings.silenceDurationMs) ms")
@@ -550,9 +550,9 @@ struct SettingsView: View {
                         }
                     }
                 } header: {
-                    Text("高级 API 参数")
+                    Text("Advanced API Options")
                 } footer: {
-                    Text("这些参数对应 OpenAI Realtime API 设置。噪声抑制和轮次检测影响语音识别行为。")
+                    Text("These options match the OpenAI Realtime API settings. Noise reduction and turn detection affect how speech is recognized.")
                 }
 
                 // 存储管理
@@ -561,7 +561,7 @@ struct SettingsView: View {
                         HStack {
                             Image(systemName: "speaker.wave.3")
                                 .foregroundStyle(.secondary)
-                            Text("清理音频缓存")
+                            Text("Clear Audio Cache")
                             Spacer()
                             Text(cacheSizeText)
                                 .font(.callout)
@@ -573,9 +573,9 @@ struct SettingsView: View {
                         HStack {
                             Image(systemName: "arrow.triangle.2.circlepath")
                                 .foregroundStyle(.secondary)
-                            Text("清空翻译记录")
+                            Text("Clear Translation History")
                             Spacer()
-                            Text("\(conversations.count) 条")
+                            Text("\(conversations.count) records")
                                 .font(.callout)
                                 .foregroundStyle(.secondary)
                         }
@@ -586,34 +586,34 @@ struct SettingsView: View {
                         HStack {
                             Image(systemName: "bubble.left.and.bubble.right")
                                 .foregroundStyle(.secondary)
-                            Text("清空练习记录")
+                            Text("Clear Practice History")
                             Spacer()
-                            Text("\(practiceSessions.count) 条")
+                            Text("\(practiceSessions.count) records")
                                 .font(.callout)
                                 .foregroundStyle(.secondary)
                         }
                     }
                     .disabled(practiceSessions.isEmpty)
                 } header: {
-                    Text("存储管理")
+                    Text("Storage")
                 } footer: {
-                    Text("音频缓存最多 200 MB，优先删除最久没用的，你也可以手动清理")
+                    Text("The audio cache holds up to 200 MB and removes the least recently used audio first. You can also clear it yourself")
                 }
-                .alert("确认清空翻译记录", isPresented: $showClearConversationsConfirmation) {
-                    Button("取消", role: .cancel) {}
-                    Button("清空", role: .destructive) {
+                .alert("Clear Translation History?", isPresented: $showClearConversationsConfirmation) {
+                    Button("Cancel", role: .cancel) {}
+                    Button("Clear All", role: .destructive) {
                         clearAllConversations()
                     }
                 } message: {
-                    Text("此操作不可撤销，将删除所有翻译对话记录及其音频；进行中的会话会保留。")
+                    Text("This deletes all translation records and their audio. A session in progress is kept. You can’t undo this.")
                 }
-                .alert("确认清空练习记录", isPresented: $showClearPracticeSessionsConfirmation) {
-                    Button("取消", role: .cancel) {}
-                    Button("清空", role: .destructive) {
+                .alert("Clear Practice History?", isPresented: $showClearPracticeSessionsConfirmation) {
+                    Button("Cancel", role: .cancel) {}
+                    Button("Clear All", role: .destructive) {
                         clearAllPracticeSessions()
                     }
                 } message: {
-                    Text("此操作不可撤销，将删除所有练习记录及其音频；进行中的会话会保留。")
+                    Text("This deletes all practice records and their audio. A session in progress is kept. You can’t undo this.")
                 }
 
                 // Prompt 管理器
@@ -622,17 +622,17 @@ struct SettingsView: View {
                         HStack {
                             Image(systemName: "text.bubble")
                                 .foregroundStyle(Color.accentColor)
-                            Text("Prompt 管理器")
+                            Text("Prompt Manager")
                             Spacer()
-                            Text("自定义 AI 提示词")
+                            Text("Custom AI prompts")
                                 .font(.callout)
                                 .foregroundStyle(.secondary)
                         }
                     }
                 } header: {
-                    Text("高级")
+                    Text("Advanced")
                 } footer: {
-                    Text("自定义翻译和陪练员模式的系统提示词，优化 AI 表现")
+                    Text("Customize the system prompts for the interpreter and practice modes")
                 }
 
                 // 调试
@@ -641,32 +641,32 @@ struct SettingsView: View {
                         HStack {
                             Image(systemName: "ladybug")
                                 .foregroundStyle(.orange)
-                            Text("调试信息")
+                            Text("Debug Info")
                             Spacer()
-                            Text("\(Logger.shared.logs.count) 条日志")
+                            Text("\(Logger.shared.logs.count) log entries")
                                 .foregroundStyle(.secondary)
                                 .font(.callout)
                         }
                     }
                 } header: {
-                    Text("调试")
+                    Text("Debug")
                 } footer: {
-                    Text("查看实时状态、导出日志，便于问题诊断")
+                    Text("View live status and export logs to help find problems")
                 }
                 
                 // 关于
                 Section {
                     #if DEBUG
                     HStack {
-                        Text("开发模式")
+                        Text("Development Mode")
                         Spacer()
-                        Text(APIConfig.isDevelopmentMode ? "已启用" : "未启用")
+                        Text(APIConfig.isDevelopmentMode ? "Enabled" : "Not enabled")
                             .foregroundStyle(.secondary)
                     }
                     #endif
 
                     HStack {
-                        Text("版本")
+                        Text("Version")
                         Spacer()
                         Text(AppConfig.version)
                             .foregroundStyle(.secondary)
@@ -681,15 +681,15 @@ struct SettingsView: View {
                         }
                     }
                 } header: {
-                    Text("关于")
+                    Text("About")
                 } footer: {
                     Text(devModeFooterText)
                 }
             }
-            .navigationTitle("设置")
+            .navigationTitle("Settings")
             .onAppear {
                 refreshAPIKeyCache()
-                providerAPIKeyStatus = providersWithAPIKey.contains(selectedProvider) ? "已保存" : "未保存"
+                providerAPIKeyStatus = providersWithAPIKey.contains(selectedProvider) ? String(localized: "Saved") : String(localized: "Not saved")
                 Task {
                     await updateCacheSize()
                 }
@@ -698,19 +698,19 @@ struct SettingsView: View {
     }
 
     private var providerAPIKeyFooterText: String {
-        let status = providerAPIKeyStatus ?? (providersWithAPIKey.contains(selectedProvider) ? "已保存" : "未保存")
+        let status = providerAPIKeyStatus ?? (providersWithAPIKey.contains(selectedProvider) ? String(localized: "Saved") : String(localized: "Not saved"))
         if selectedProvider.supportsRealtimeVoice {
-            return "状态：\(status)。OpenAI 用于实时语音、STT 和 TTS 主链路。"
+            return String(localized: "Status: \(status). OpenAI handles live speech, transcription and reading aloud.")
         }
-        return "状态：\(status)。\(selectedProvider.localizedName) 当前只作为非实时文本推理备用，不支持本 App 的实时语音主链路。"
+        return String(localized: "Status: \(status). \(selectedProvider.localizedName) is only used as a backup for Non-Realtime text. It can’t be used for live speech in this app.")
     }
 
     private var devModeFooterText: String {
         #if DEBUG
         if APIConfig.isDevelopmentMode {
-            return "开发模式已启用：不会产生真实的 API 调用和费用。在 Xcode Scheme 中添加环境变量 DEV_MODE=1 可启用。"
+            return String(localized: "Development mode is on, so there are no real API calls or charges. To turn it on, set the environment variable DEV_MODE=1 in the Xcode scheme.")
         }
-        return "调试模式下可启用开发模式以节省 API 费用。"
+        return String(localized: "In debug builds you can turn on development mode to avoid API charges.")
         #else
         return ""
         #endif
@@ -719,12 +719,12 @@ struct SettingsView: View {
     private func saveProviderAPIKey() {
         let trimmedKey = providerAPIKeyInput.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedKey.isEmpty else {
-            providerAPIKeyStatus = "Key 不能为空；如需清除请用删除按钮"
+            providerAPIKeyStatus = String(localized: "The key can’t be empty. To remove it, use the delete button")
             return
         }
         do {
             try APIConfig.saveAPIKey(trimmedKey, for: selectedProvider)
-            providerAPIKeyStatus = "已保存"
+            providerAPIKeyStatus = String(localized: "Saved")
             providerAPIKeyInput = ""
             refreshAPIKeyCache()
             if selectedProvider == .openAI {
@@ -742,7 +742,7 @@ struct SettingsView: View {
     private func deleteProviderAPIKey() {
         do {
             try APIConfig.deleteAPIKey(for: selectedProvider)
-            providerAPIKeyStatus = "已删除"
+            providerAPIKeyStatus = String(localized: "Deleted")
             refreshAPIKeyCache()
             // 删除也要通知，进行中 / 挂起中的翻译会话据此结束且不重连
             if selectedProvider == .openAI {
@@ -754,7 +754,7 @@ struct SettingsView: View {
     }
 
     // MARK: - Cache Management
-    @State private var cacheSizeText = "计算中..."
+    @State private var cacheSizeText = String(localized: "Calculating…")
     @State private var showClearConversationsConfirmation = false
     @State private var showClearPracticeSessionsConfirmation = false
     @Query private var conversations: [Conversation]
@@ -812,7 +812,7 @@ struct ProviderSelectionRow: View {
                             .foregroundStyle(.primary)
 
                         if !provider.supportsRealtimeVoice {
-                            Text("非实时")
+                            Text("Non-Realtime")
                                 .font(.callout)
                                 .foregroundStyle(.secondary)
                         }
@@ -915,7 +915,7 @@ struct ConnectionModeRow: View {
 
 // MARK: - Feature Comparison Row
 struct FeatureComparisonRow: View {
-    let feature: String
+    let feature: LocalizedStringKey
     let webRTC: Bool
     let webSocket: Bool
     
@@ -965,15 +965,15 @@ struct VADModeRow: View {
 
         var title: String {
             switch self {
-            case .automatic: return "自动检测"
-            case .manual: return "按住说话"
+            case .automatic: return String(localized: "Automatic")
+            case .manual: return String(localized: "Hold to Talk")
             }
         }
 
         var description: String {
             switch self {
-            case .automatic: return "AI自动识别语音"
-            case .manual: return "对讲机模式"
+            case .automatic: return String(localized: "Hands-free")
+            case .manual: return String(localized: "Walkie-talkie")
             }
         }
     }

@@ -17,7 +17,7 @@ struct SettingsView: View {
     @State private var selectedProvider: AIProvider = .openAI
     @State private var providerAPIKeyInput: String = ""
     @State private var providerAPIKeyStatus: String?
-    @State private var cacheSizeText = "计算中..."
+    @State private var cacheSizeText = String(localized: "Calculating…")
     @State private var showClearConversationsConfirmation = false
     @State private var showClearPracticeSessionsConfirmation = false
 
@@ -26,7 +26,7 @@ struct SettingsView: View {
             ScrollView {
                 VStack(spacing: 24) {
                     // API Key 设置组
-                SettingsGroup(title: "服务商") {
+                SettingsGroup(title: "Providers") {
                     VStack(alignment: .leading, spacing: 16) {
                         ForEach(AIProvider.allCases) { provider in
                             ProviderStatusRow(
@@ -36,7 +36,7 @@ struct SettingsView: View {
                             ) {
                                 selectedProvider = provider
                                 providerAPIKeyInput = ""
-                                providerAPIKeyStatus = APIConfig.hasAPIKey(for: provider) ? "已保存" : "未保存"
+                                providerAPIKeyStatus = APIConfig.hasAPIKey(for: provider) ? String(localized: "Saved") : String(localized: "Not saved")
                             }
                         }
 
@@ -50,12 +50,12 @@ struct SettingsView: View {
                                 .textContentType(.password)
 
                             HStack(spacing: 12) {
-                                Button("保存 API Key") {
+                                Button("Save API Key") {
                                     saveProviderAPIKey()
                                 }
                                 .buttonStyle(.borderedProminent)
 
-                                Button("删除", role: .destructive) {
+                                Button("Delete", role: .destructive) {
                                     deleteProviderAPIKey()
                                 }
                                 .buttonStyle(.bordered)
@@ -68,12 +68,12 @@ struct SettingsView: View {
                 }
 
                 // 线路与模型组
-                SettingsGroup(title: "线路与模型") {
+                SettingsGroup(title: "Route and Model") {
                     VStack(alignment: .leading, spacing: 16) {
                         VStack(spacing: 8) {
                             ConnectionCard(
                                 title: "Realtime",
-                                subtitle: "普通语音会话",
+                                subtitle: "Regular voice session",
                                 isSelected: settings.appRoute == .realtime
                             ) {
                                 withAnimation {
@@ -83,7 +83,7 @@ struct SettingsView: View {
 
                             ConnectionCard(
                                 title: "Realtime Translate",
-                                subtitle: "翻译官专线",
+                                subtitle: "Dedicated interpreter route",
                                 isSelected: settings.appRoute == .realtimeTranslate
                             ) {
                                 withAnimation {
@@ -93,7 +93,7 @@ struct SettingsView: View {
 
                             ConnectionCard(
                                 title: "Non-Realtime",
-                                subtitle: "录音提交后转写、文本推理、再朗读",
+                                subtitle: "Transcribes your recording, runs the text model, then reads the result aloud",
                                 isSelected: settings.appRoute == .nonRealtime
                             ) {
                                 withAnimation {
@@ -106,13 +106,13 @@ struct SettingsView: View {
                             Divider()
 
                             VStack(alignment: .leading, spacing: 8) {
-                                Text("连接")
+                                Text("Connection")
                                     .foregroundStyle(.secondary)
 
                                 VStack(spacing: 8) {
                                     ConnectionCard(
                                         title: "WebRTC",
-                                        subtitle: "低延迟；Translate 音频由远端轨道直接播放",
+                                        subtitle: "Low delay. Translate audio plays straight from the remote track",
                                         isSelected: settings.connectionMode == .webRTC
                                     ) {
                                         withAnimation {
@@ -122,7 +122,7 @@ struct SettingsView: View {
 
                                     ConnectionCard(
                                         title: "WebSocket",
-                                        subtitle: "可捕获输出音频，适合需要回放的测试",
+                                        subtitle: "Output audio can be saved. Good for tests that need playback",
                                         isSelected: settings.connectionMode == .webSocket
                                     ) {
                                         withAnimation {
@@ -138,15 +138,15 @@ struct SettingsView: View {
                                 nonRealtimeTextModelPicker
                                 Divider()
                                 ModelSummaryRow(
-                                    title: "录音转写",
+                                    title: "Recording Transcription",
                                     value: TranscribeModel.transcribe.rawValue,
-                                    subtitle: "固定顺序：\(TranscribeModel.nonRealtimeFallbackDescription)"
+                                    subtitle: "Fixed order: \(TranscribeModel.nonRealtimeFallbackDescription)"
                                 )
                                 Divider()
                                 ModelSummaryRow(
-                                    title: "补充朗读",
+                                    title: "Extra Speech",
                                     value: TTSModel.realtime21Mini.rawValue,
-                                    subtitle: "固定顺序：\(TTSModel.fallbackDescription)。只用于 Realtime 未生成音频的文本"
+                                    subtitle: "Fixed order: \(TTSModel.fallbackDescription). Only for text that Realtime didn’t turn into audio"
                                 )
                             }
                         }
@@ -156,19 +156,19 @@ struct SettingsView: View {
 
                             if settings.appRoute == .realtimeTranslate {
                                 ModelSummaryRow(
-                                    title: "模型",
+                                    title: "Model",
                                     value: SupportedModel.realtimeTranslate.rawValue,
-                                    subtitle: "翻译官专用"
+                                    subtitle: "Interpreter only"
                                 )
 
                                 ModelSummaryRow(
-                                    title: "输入转写",
+                                    title: "Input Transcription",
                                     value: "gpt-realtime-whisper",
-                                    subtitle: "Realtime Translation 原生事件"
+                                    subtitle: "Built-in Realtime Translation events"
                                 )
                             } else {
                                 VStack(alignment: .leading, spacing: 8) {
-                                    Text("模型")
+                                    Text("Model")
                                         .foregroundStyle(.secondary)
 
                                     Picker("", selection: $settings.qualityMode) {
@@ -185,9 +185,9 @@ struct SettingsView: View {
                                 Divider()
 
                                 ModelSummaryRow(
-                                    title: "输入转写",
+                                    title: "Input Transcription",
                                     value: TranscribeModel.realtimeInput.rawValue,
-                                    subtitle: "普通 Realtime 会话内转写"
+                                    subtitle: "Transcribed within the regular Realtime session"
                                 )
                             }
                         }
@@ -195,11 +195,11 @@ struct SettingsView: View {
                 }
 
                 // 语言设置组
-                SettingsGroup(title: "语言") {
+                SettingsGroup(title: "Languages") {
                     VStack(alignment: .leading, spacing: 16) {
                         // 我的语言
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("我的语言")
+                            Text("My Language")
                                 .foregroundStyle(.secondary)
                             LanguagePicker(selection: $settings.sourceLanguage)
                         }
@@ -219,13 +219,13 @@ struct SettingsView: View {
 
                         // 对方语言
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("对方语言")
+                            Text("Other Person’s Language")
                                 .foregroundStyle(.secondary)
                             LanguagePicker(selection: $settings.targetLanguage)
                         }
 
                         if settings.appRoute == .realtimeTranslate {
-                            Text("此线路为单向翻译：无论你说哪种语言，译文都固定输出为「对方语言」。如需双向口译（识别你的语言并翻成另一方），请改用「普通 Realtime」线路。")
+                            Text("This route translates one way only. Whichever language you speak, the translation is always in “Other Person’s Language”. For two-way interpreting, which detects your language and translates into the other one, use the “Realtime” route.")
                                 .font(.callout)
                                 .foregroundStyle(.tertiary)
                         }
@@ -233,11 +233,11 @@ struct SettingsView: View {
                 }
 
                 // 语音设置组
-                SettingsGroup(title: "语音") {
+                SettingsGroup(title: "Voice") {
                     VStack(alignment: .leading, spacing: 16) {
                         // 音色选择
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("音色")
+                            Text("Voice Style")
                                 .foregroundStyle(.secondary)
 
                             Picker("", selection: $settings.selectedVoice) {
@@ -251,7 +251,7 @@ struct SettingsView: View {
                             Text(settings.selectedVoice.description)
                                 .foregroundStyle(.secondary)
 
-                            Text("Realtime Translate 线路使用动态语音适配，自定义音色不生效。此设置对 Realtime 和 Non-Realtime 线路有效。")
+                            Text("Realtime Translate adapts the voice as it goes, so a custom voice has no effect there. This setting works with Realtime and Non-Realtime.")
                                 .font(.callout)
                                 .foregroundStyle(.tertiary)
                         }
@@ -261,7 +261,7 @@ struct SettingsView: View {
                         // 语速
                         VStack(alignment: .leading, spacing: 8) {
                             HStack {
-                                Text("语速")
+                                Text("Speed")
                                     .foregroundStyle(.secondary)
                                 Spacer()
                                 Text(String(format: "%.2fx", settings.speechSpeed))
@@ -276,13 +276,13 @@ struct SettingsView: View {
                             )
 
                             HStack {
-                                Text("慢")
+                                Text("Slower")
                                     .foregroundStyle(.secondary)
                                 Spacer()
                                 Text(settings.speechSpeedDescription)
                                     .foregroundStyle(Color.brand)
                                 Spacer()
-                                Text("快")
+                                Text("Faster")
                                     .foregroundStyle(.secondary)
                             }
                         }
@@ -290,22 +290,22 @@ struct SettingsView: View {
                         Divider()
 
                         // 自动播放
-                        Toggle("自动播放译文", isOn: $settings.autoPlayEnabled)
+                        Toggle("Play Translations Automatically", isOn: $settings.autoPlayEnabled)
                             .disabled(settings.isLiveWebRTCAudio)
                             .help(settings.isLiveWebRTCAudio
-                                  ? "WebRTC 模式下 AI 音频由服务器直接播放，无法缓存"
-                                  : "开启后自动播放译文语音")
+                                  ? "In WebRTC mode the server plays AI audio directly, so it can’t be saved"
+                                  : "Plays each translation aloud when it’s ready")
                     }
                 }
 
                 // 输入模式组
-                SettingsGroup(title: "输入模式") {
+                SettingsGroup(title: "Input Mode") {
                     VStack(alignment: .leading, spacing: 16) {
                         HStack(spacing: 16) {
                             InputModeCard(
                                 icon: "waveform",
-                                title: "自动检测语音",
-                                subtitle: "点击麦克风开关",
+                                title: "Auto-Detect",
+                                subtitle: "Click the microphone to turn it on or off",
                                 isSelected: settings.vadAutoMode
                             ) {
                                 withAnimation {
@@ -315,8 +315,8 @@ struct SettingsView: View {
 
                             InputModeCard(
                                 icon: "hand.tap.fill",
-                                title: "手动提交",
-                                subtitle: "点击开始/停止",
+                                title: "Manual",
+                                subtitle: "Click to start or stop",
                                 isSelected: !settings.vadAutoMode
                             ) {
                                 withAnimation {
@@ -327,8 +327,8 @@ struct SettingsView: View {
 
                         // 模式说明
                         Text(settings.vadAutoMode
-                            ? "自动模式：开启麦克风后，服务器自动检测语音结束并翻译。适合流畅对话。"
-                            : "手动模式：点击麦克风开始录音，再次点击停止并提交。适合嘈杂环境。"
+                            ? "Automatic: while the microphone is on, the server detects when you stop speaking and translates. Good for a flowing conversation."
+                            : "Manual: click the microphone to start recording, and click again to stop and submit. Good for noisy places."
                         )
                         .font(.callout)
                         .foregroundStyle(.secondary)
@@ -339,7 +339,7 @@ struct SettingsView: View {
                 }
 
                 // 回答长度组
-                SettingsGroup(title: "回答长度") {
+                SettingsGroup(title: "Reply Length") {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
                             Text("50")
@@ -369,11 +369,11 @@ struct SettingsView: View {
                 // 高级 API 参数组
                 // Temperature 已移除：GA Realtime session schema（RealtimeSessionCreateRequestGA）
                 // 与 response.create 均无 temperature 字段，发送会被服务器拒绝
-                SettingsGroup(title: "高级 API 参数") {
+                SettingsGroup(title: "Advanced API Options") {
                     VStack(alignment: .leading, spacing: 16) {
                         // 噪声抑制
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("噪声抑制")
+                            Text("Noise Reduction")
                                 .foregroundStyle(.secondary)
 
                             Picker("", selection: $settings.noiseReduction) {
@@ -391,7 +391,7 @@ struct SettingsView: View {
 
                         // 轮次检测
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("轮次检测")
+                            Text("Turn Detection")
                                 .foregroundStyle(.secondary)
 
                             Picker("", selection: $settings.turnDetectionMode) {
@@ -413,7 +413,7 @@ struct SettingsView: View {
                                 // 检测阈值
                                 VStack(alignment: .leading, spacing: 8) {
                                     HStack {
-                                        Text("检测阈值")
+                                        Text("Detection Threshold")
                                             .foregroundStyle(.secondary)
                                         Spacer()
                                         Text(String(format: "%.2f", settings.turnDetectionThreshold))
@@ -424,10 +424,10 @@ struct SettingsView: View {
                                     Slider(value: $settings.turnDetectionThreshold, in: 0...1, step: 0.1)
 
                                     HStack {
-                                        Text("低")
+                                        Text("Low")
                                             .foregroundStyle(.secondary)
                                         Spacer()
-                                        Text("高")
+                                        Text("High")
                                             .foregroundStyle(.secondary)
                                     }
                                 }
@@ -435,7 +435,7 @@ struct SettingsView: View {
                                 // 前缀填充
                                 VStack(alignment: .leading, spacing: 8) {
                                     HStack {
-                                        Text("前缀填充")
+                                        Text("Prefix Padding")
                                             .foregroundStyle(.secondary)
                                         Spacer()
                                         Text("\(settings.prefixPaddingMs) ms")
@@ -464,7 +464,7 @@ struct SettingsView: View {
                                 // 静默时长
                                 VStack(alignment: .leading, spacing: 8) {
                                     HStack {
-                                        Text("静默时长")
+                                        Text("Silence Duration")
                                             .foregroundStyle(.secondary)
                                         Spacer()
                                         Text("\(settings.silenceDurationMs) ms")
@@ -495,7 +495,7 @@ struct SettingsView: View {
                 }
 
                 // 存储管理组
-                SettingsGroup(title: "存储") {
+                SettingsGroup(title: "Storage") {
                     VStack(alignment: .leading, spacing: 12) {
                         Button {
                             clearAudioCache()
@@ -503,7 +503,7 @@ struct SettingsView: View {
                             HStack {
                                 Image(systemName: "speaker.wave.3")
                                     .foregroundStyle(.secondary)
-                                Text("清理音频缓存")
+                                Text("Clear Audio Cache")
                                 Spacer()
                                 Text(cacheSizeText)
                                     .foregroundStyle(.secondary)
@@ -519,9 +519,9 @@ struct SettingsView: View {
                             HStack {
                                 Image(systemName: "arrow.triangle.2.circlepath")
                                     .foregroundStyle(.secondary)
-                                Text("清空翻译记录")
+                                Text("Clear Translation History")
                                 Spacer()
-                                Text("\(conversations.count) 条")
+                                Text("\(conversations.count) records")
                                     .foregroundStyle(.secondary)
                             }
                         }
@@ -534,9 +534,9 @@ struct SettingsView: View {
                             HStack {
                                 Image(systemName: "bubble.left.and.bubble.right")
                                     .foregroundStyle(.secondary)
-                                Text("清空练习记录")
+                                Text("Clear Practice History")
                                 Spacer()
-                                Text("\(practiceSessions.count) 条")
+                                Text("\(practiceSessions.count) records")
                                     .foregroundStyle(.secondary)
                             }
                         }
@@ -544,31 +544,31 @@ struct SettingsView: View {
                         .disabled(practiceSessions.isEmpty)
                     }
                 }
-                .alert("确认清空翻译记录", isPresented: $showClearConversationsConfirmation) {
-                    Button("取消", role: .cancel) {}
-                    Button("清空", role: .destructive) {
+                .alert("Clear Translation History?", isPresented: $showClearConversationsConfirmation) {
+                    Button("Cancel", role: .cancel) {}
+                    Button("Clear All", role: .destructive) {
                         clearAllConversations()
                     }
                 } message: {
-                    Text("此操作不可撤销，将删除所有翻译对话记录及其音频；进行中的会话会保留。")
+                    Text("This deletes all translation records and their audio. A session in progress is kept. You can’t undo this.")
                 }
-                .alert("确认清空练习记录", isPresented: $showClearPracticeSessionsConfirmation) {
-                    Button("取消", role: .cancel) {}
-                    Button("清空", role: .destructive) {
+                .alert("Clear Practice History?", isPresented: $showClearPracticeSessionsConfirmation) {
+                    Button("Cancel", role: .cancel) {}
+                    Button("Clear All", role: .destructive) {
                         clearAllPracticeSessions()
                     }
                 } message: {
-                    Text("此操作不可撤销，将删除所有练习记录及其音频；进行中的会话会保留。")
+                    Text("This deletes all practice records and their audio. A session in progress is kept. You can’t undo this.")
                 }
 
                 // 高级功能组
-                SettingsGroup(title: "高级") {
+                SettingsGroup(title: "Advanced") {
                     VStack(spacing: 12) {
                         NavigationLink(destination: PromptManagerView()) {
                             HStack {
                                 Image(systemName: "text.bubble")
                                     .foregroundStyle(Color.accent)
-                                Text("Prompt 管理器")
+                                Text("Prompt Manager")
                                 Spacer()
                                 Image(systemName: "chevron.right")
                                     .foregroundStyle(.secondary)
@@ -582,9 +582,9 @@ struct SettingsView: View {
                             HStack {
                                 Image(systemName: "ladybug")
                                     .foregroundStyle(.orange)
-                                Text("调试信息")
+                                Text("Debug Info")
                                 Spacer()
-                                Text("\(Logger.shared.logs.count) 条日志")
+                                Text("\(Logger.shared.logs.count) log entries")
                                     .foregroundStyle(.secondary)
                                 Image(systemName: "chevron.right")
                                     .foregroundStyle(.secondary)
@@ -595,12 +595,12 @@ struct SettingsView: View {
                 }
 
                 // 显示设置组
-                SettingsGroup(title: "显示") {
+                SettingsGroup(title: "Display") {
                     VStack(alignment: .leading, spacing: 16) {
                         // 字体缩放
                         VStack(alignment: .leading, spacing: 8) {
                             HStack {
-                                Text("消息字体大小")
+                                Text("Message Text Size")
                                     .foregroundStyle(.secondary)
                                 Spacer()
                                 Text(settings.messageFontScaleDescription)
@@ -637,7 +637,7 @@ struct SettingsView: View {
                                 .buttonStyle(.plain)
                                 .disabled(settings.messageFontScale >= 1.5)
 
-                                Button("重置") {
+                                Button("Reset") {
                                     settings.resetFontScale()
                                 }
                                 .buttonStyle(.plain)
@@ -645,26 +645,26 @@ struct SettingsView: View {
                             }
                         }
 
-                        Text("快捷键：⌘+ 增大 ⌘- 减小 ⌘0 重置")
+                        Text("Shortcuts: ⌘+ bigger, ⌘- smaller, ⌘0 reset")
                             .font(.callout)
                             .foregroundStyle(.secondary)
                     }
                 }
 
                 // 关于组
-                SettingsGroup(title: "关于") {
+                SettingsGroup(title: "About") {
                     VStack(alignment: .leading, spacing: 12) {
                         #if DEBUG
                         HStack {
-                            Text("开发模式")
+                            Text("Development Mode")
                             Spacer()
-                            Text(APIConfig.isDevelopmentMode ? "已启用" : "未启用")
+                            Text(APIConfig.isDevelopmentMode ? "Enabled" : "Not enabled")
                                 .foregroundStyle(.secondary)
                         }
                         #endif
 
                         HStack {
-                            Text("版本")
+                            Text("Version")
                             Spacer()
                             Text(deviceInfo?.appVersion ?? AppConfig.version)
                                 .foregroundStyle(.secondary)
@@ -672,7 +672,7 @@ struct SettingsView: View {
 
                         if let deviceInfo = deviceInfo {
                             HStack {
-                                Text("设备")
+                                Text("Device")
                                 Spacer()
                                 Text("\(deviceInfo.deviceModel) macOS \(deviceInfo.systemVersion)")
                                     .foregroundStyle(.secondary)
@@ -700,7 +700,7 @@ struct SettingsView: View {
         .background(Color(NSColor.controlBackgroundColor))
         .navigationTitle("")
         .onAppear {
-            providerAPIKeyStatus = APIConfig.hasAPIKey(for: selectedProvider) ? "已保存" : "未保存"
+            providerAPIKeyStatus = APIConfig.hasAPIKey(for: selectedProvider) ? String(localized: "Saved") : String(localized: "Not saved")
             Task {
                 await updateCacheSize()
             }
@@ -710,16 +710,16 @@ struct SettingsView: View {
 
     // MARK: - Helper Properties
     private var providerAPIKeyFooterText: String {
-        let status = providerAPIKeyStatus ?? (APIConfig.hasAPIKey(for: selectedProvider) ? "已保存" : "未保存")
+        let status = providerAPIKeyStatus ?? (APIConfig.hasAPIKey(for: selectedProvider) ? String(localized: "Saved") : String(localized: "Not saved"))
         if selectedProvider.supportsRealtimeVoice {
-            return "状态：\(status)。OpenAI 用于实时语音、STT 和 TTS 主链路。"
+            return String(localized: "Status: \(status). OpenAI handles live speech, transcription and reading aloud.")
         }
-        return "状态：\(status)。\(selectedProvider.localizedName) 只用于非实时文本推理，不支持本 App 的实时语音主链路。"
+        return String(localized: "Status: \(status). \(selectedProvider.localizedName) is only used for Non-Realtime text. It can’t be used for live speech in this app.")
     }
 
     private var nonRealtimeTextModelPicker: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("非实时文本模型")
+            Text("Non-Realtime Text Model")
                 .foregroundStyle(.secondary)
 
             Picker("", selection: $settings.textFallbackProvider) {
@@ -729,12 +729,12 @@ struct SettingsView: View {
             }
             .pickerStyle(.menu)
 
-            Text("顺序：\(settings.textFallbackDescription)。选中的排第一，其余按顺序备用；只用于录音提交后的文本推理。")
+            Text("Order: \(settings.textFallbackDescription). Your choice goes first and the others are backups. Only used for text after a recording is submitted.")
                 .foregroundStyle(.secondary)
 
             Divider()
 
-            Text("推理强度")
+            Text("Reasoning Effort")
                 .foregroundStyle(.secondary)
 
             ForEach(AIProvider.allCases) { provider in
@@ -750,7 +750,7 @@ struct SettingsView: View {
                 }
             }
 
-            Text("各家档位不通用。gpt-6-luna 和 deepseek-flash 可以不思考，mercury-3 最低是 instant。档位越高越慢，回答长度之外会多预留推理 token。")
+            Text("Each provider has its own levels. gpt-6-luna and deepseek-flash can skip reasoning, and the lowest level for mercury-3 is instant. Higher levels are slower and set aside extra reasoning tokens on top of the reply length.")
                 .foregroundStyle(.secondary)
         }
     }
@@ -759,12 +759,12 @@ struct SettingsView: View {
     private func saveProviderAPIKey() {
         let trimmedKey = providerAPIKeyInput.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedKey.isEmpty else {
-            providerAPIKeyStatus = "Key 不能为空；如需清除请用删除按钮"
+            providerAPIKeyStatus = String(localized: "The key can’t be empty. To remove it, use the delete button")
             return
         }
         do {
             try APIConfig.saveAPIKey(trimmedKey, for: selectedProvider)
-            providerAPIKeyStatus = "已保存"
+            providerAPIKeyStatus = String(localized: "Saved")
             providerAPIKeyInput = ""
             if selectedProvider == .openAI {
                 NotificationCenter.default.post(name: .apiKeyDidChange, object: nil)
@@ -777,7 +777,7 @@ struct SettingsView: View {
     private func deleteProviderAPIKey() {
         do {
             try APIConfig.deleteAPIKey(for: selectedProvider)
-            providerAPIKeyStatus = "已删除"
+            providerAPIKeyStatus = String(localized: "Deleted")
             // 删除也要通知，进行中 / 挂起中的翻译会话据此结束且不重连
             if selectedProvider == .openAI {
                 NotificationCenter.default.post(name: .apiKeyDidChange, object: nil)
@@ -819,7 +819,7 @@ struct SettingsView: View {
 
 // MARK: - Settings Group Container
 struct SettingsGroup<Content: View>: View {
-    let title: String
+    let title: LocalizedStringKey
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -864,7 +864,7 @@ struct ProviderStatusRow: View {
                             .fontWeight(isSelected ? .semibold : .regular)
 
                         if !provider.supportsRealtimeVoice {
-                            Text("非实时")
+                            Text("Non-Realtime")
                                 .font(.callout)
                                 .foregroundStyle(.secondary)
                         }
@@ -918,9 +918,9 @@ struct LanguagePicker: View {
 
 // MARK: - Model Card
 struct ModelSummaryRow: View {
-    let title: String
+    let title: LocalizedStringKey
     let value: String
-    let subtitle: String
+    let subtitle: LocalizedStringKey
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -978,8 +978,8 @@ struct ModelCard: View {
 // MARK: - Input Mode Card
 struct InputModeCard: View {
     let icon: String
-    let title: String
-    let subtitle: String
+    let title: LocalizedStringKey
+    let subtitle: LocalizedStringKey
     let isSelected: Bool
     let action: () -> Void
 
@@ -1030,8 +1030,8 @@ struct FeatureRow: View {
 
 // MARK: - Connection Card
 struct ConnectionCard: View {
-    let title: String
-    let subtitle: String
+    let title: LocalizedStringKey
+    let subtitle: LocalizedStringKey
     let isSelected: Bool
     let action: () -> Void
 
