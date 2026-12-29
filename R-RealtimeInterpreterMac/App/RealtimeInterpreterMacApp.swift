@@ -44,7 +44,7 @@ struct RealtimeInterpreterMacApp: App {
         }
         .modelContainer(modelContainer)
         .windowStyle(.hiddenTitleBar)
-        .defaultSize(width: 690, height: 460)
+        .defaultSize(width: 690, height: 780)
         .windowResizability(.contentMinSize)
         .commands {
             CommandGroup(replacing: .appSettings) {
