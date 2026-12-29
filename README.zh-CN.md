@@ -45,7 +45,7 @@ Xcode 工程、target 和 App 仍沿用原名 RealtimeInterpreter。
 ## 从源码构建
 
 1. 克隆仓库，打开 `R_RealtimeInterpreter.xcodeproj`。
-2. 等 Xcode 下载 WebRTC 包。本项目使用 [stasel/WebRTC](https://github.com/stasel/WebRTC) 152.0.0。`Package.resolved` 没有入库。
+2. 等 Xcode 下载 WebRTC 包。本项目使用 [stasel/WebRTC](https://github.com/stasel/WebRTC) 159.0.0。`Package.resolved` 没有入库。
 3. 在 `R-RealtimeInterpreteriOS` 和 `R-RealtimeInterpreterMac` 两个 target 的 **Signing & Capabilities** 里，选择你自己的 Team，并把 bundle ID 换成你自己的。
 4. 选择 `R-RealtimeInterpreteriOS` 或 `R-RealtimeInterpreterMac` scheme，然后运行。
 

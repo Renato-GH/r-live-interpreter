@@ -4,16 +4,16 @@ This repository contains no third-party source code. When you build the app, Swi
 
 | Component | Version | License | How it is used |
 |---|---|---|---|
-| [stasel/WebRTC](https://github.com/stasel/WebRTC) | 152.0.0 | BSD 3-Clause | Swift package that distributes the prebuilt framework |
-| [WebRTC](https://webrtc.googlesource.com/src/) | M152 (`WebRTC-M152.xcframework`) | BSD 3-Clause | The framework itself, in the binary above |
+| [stasel/WebRTC](https://github.com/stasel/WebRTC) | 159.0.0 | BSD 3-Clause | Swift package that distributes the prebuilt framework |
+| [WebRTC](https://webrtc.googlesource.com/src/) | M159 (`WebRTC-M159.xcframework`) | BSD 3-Clause | The framework itself, in the binary above |
 
-`Package.resolved` is not committed. The project requires `152.0.0` up to, but not including, `153.0.0`.
+`Package.resolved` is not committed. The project requires `159.0.0` up to, but not including, `160.0.0`.
 
 Apple system frameworks (SwiftUI, SwiftData, AVFoundation, and others) are part of the operating system and are not redistributed.
 
 ## Libraries inside the WebRTC binary
 
-The WebRTC binary is statically linked with other open source libraries. The package does not ship a list of them. The libraries below were identified from text embedded in the M152 binary, so this list may be incomplete. Their versions are the ones pinned by WebRTC M152 and were not determined individually. Licenses were read from each project's current license file, except where noted.
+The WebRTC binary is statically linked with other open source libraries. The package does not ship a list of them. The libraries below were identified from text embedded in the M159 binary, so this list may be incomplete. Their versions are the ones pinned by WebRTC M159 and were not determined individually. Licenses were read from each project's current license file, except where noted.
 
 | Library | License |
 |---|---|
@@ -27,6 +27,7 @@ The WebRTC binary is statically linked with other open source libraries. The pac
 | [libc++abi (LLVM)](https://github.com/llvm/llvm-project/blob/main/libcxxabi/LICENSE.TXT) | Apache-2.0 with LLVM Exceptions |
 | [libyuv](https://chromium.googlesource.com/libyuv/libyuv/) | BSD 3-Clause |
 | [libaom](https://aomedia.googlesource.com/aom/) | BSD 2-Clause and Alliance for Open Media Patent License 1.0 (as stated in the project's source headers) |
+| [Rust standard library](https://github.com/rust-lang/rust/blob/main/COPYRIGHT), including [rustc-demangle](https://github.com/rust-lang/rustc-demangle) | MIT or Apache-2.0 |
 
 WebRTC also has a separate patent grant in the [`PATENTS`](https://webrtc.googlesource.com/src/+/refs/heads/main/PATENTS) file of its source repository.
 
@@ -34,7 +35,7 @@ WebRTC also has a separate patent grant in the [`PATENTS`](https://webrtc.google
 
 ### stasel/WebRTC
 
-From `LICENSE.md` at tag `152.0.0`. That file also includes the WebRTC license reproduced in the next section.
+From `LICENSE.md` at tag `159.0.0`. That file also includes the WebRTC license reproduced in the next section.
 
 ```text
 BSD 3-Clause License
@@ -66,7 +67,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ### WebRTC
 
-From the `LICENSE` file inside `WebRTC-M152.xcframework.zip`.
+From the `LICENSE` file inside `WebRTC-M159.xcframework.zip`.
 
 ```text
 Copyright (c) 2011, The WebRTC project authors. All rights reserved.

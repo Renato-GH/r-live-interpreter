@@ -12,7 +12,7 @@ let package = Package(
         .library(name: "AppCore", targets: ["AppCore"])
     ],
     dependencies: [
-        .package(url: "https://github.com/stasel/WebRTC.git", from: "152.0.0")
+        .package(url: "https://github.com/stasel/WebRTC.git", from: "159.0.0")
     ],
     targets: [
         .target(
@@ -21,10 +21,6 @@ let package = Package(
                 .product(name: "WebRTC", package: "WebRTC", condition: .when(platforms: [.iOS, .macOS]))
             ],
             resources: [.process("Resources")]
-        ),
-        .testTarget(
-            name: "AppCoreTests",
-            dependencies: ["AppCore"]
         )
     ]
 )

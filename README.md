@@ -45,7 +45,7 @@ The Xcode project, targets and app keep their original name, RealtimeInterpreter
 ## Build from source
 
 1. Clone the repository and open `R_RealtimeInterpreter.xcodeproj`.
-2. Wait for Xcode to download the WebRTC package. This project uses [stasel/WebRTC](https://github.com/stasel/WebRTC) 152.0.0. `Package.resolved` is not committed.
+2. Wait for Xcode to download the WebRTC package. This project uses [stasel/WebRTC](https://github.com/stasel/WebRTC) 159.0.0. `Package.resolved` is not committed.
 3. For the `R-RealtimeInterpreteriOS` and `R-RealtimeInterpreterMac` targets, open **Signing & Capabilities**, choose your own team, and change the bundle identifier to one of your own.
 4. Choose the `R-RealtimeInterpreteriOS` or `R-RealtimeInterpreterMac` scheme and run it.
 
