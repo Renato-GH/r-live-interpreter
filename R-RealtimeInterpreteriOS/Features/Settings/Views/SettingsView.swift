@@ -269,7 +269,7 @@ struct SettingsView: View {
                                 get: { settings.speechSpeed },
                                 set: { settings.speechSpeed = $0 }
                             ),
-                            in: 0.25...3.00,
+                            in: AppSettings.speechSpeedRange,
                             step: 0.01
                         )
 
@@ -290,7 +290,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Speech Speed")
                 } footer: {
-                    Text("Changes how fast the AI speaks, from 0.25x to 3.00x. Takes effect the next time you connect")
+                    Text("Changes how fast the AI speaks, from 0.25x to 1.50x. Takes effect the next time you connect")
                 }
 
                 // VAD 模式选择

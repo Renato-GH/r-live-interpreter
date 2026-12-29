@@ -271,7 +271,7 @@ struct SettingsView: View {
 
                             Slider(
                                 value: $settings.speechSpeed,
-                                in: 0.25...3.00,
+                                in: AppSettings.speechSpeedRange,
                                 step: 0.01
                             )
 

@@ -213,11 +213,14 @@ public final class AppSettings: ObservableObject {
     }
 
     // MARK: - Speech Speed
-    /// 语音播放速度 (0.25 - 3.00, 默认 1.0)
+    /// Realtime API 接受的语速范围，超出会被服务端拒绝
+    public static let speechSpeedRange: ClosedRange<Double> = 0.25...1.5
+
+    /// 语音播放速度 (0.25 - 1.50, 默认 1.0)。旧版本可能存过更大的值，读取时一并收进范围
     public var speechSpeed: Double {
-        get { speechSpeedRaw }
+        get { min(max(speechSpeedRaw, Self.speechSpeedRange.lowerBound), Self.speechSpeedRange.upperBound) }
         set {
-            speechSpeedRaw = max(0.25, min(3.00, newValue))
+            speechSpeedRaw = min(max(newValue, Self.speechSpeedRange.lowerBound), Self.speechSpeedRange.upperBound)
             objectWillChange.send()
         }
     }
