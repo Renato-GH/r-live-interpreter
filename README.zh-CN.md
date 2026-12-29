@@ -81,6 +81,8 @@ IOS_DEVICE_UDID='<你的设备 UDID>' ./scripts/deploy_ios.sh
 | DeepSeek | 可选。Non-Realtime 线路的文本处理（`deepseek-flash`） | [platform.deepseek.com/api_keys](https://platform.deepseek.com/api_keys) |
 | Inception | 可选。Non-Realtime 线路的文本处理（`mercury-3`） | [platform.inceptionlabs.ai](https://platform.inceptionlabs.ai/dashboard/api-keys) |
 
+Inception 的 Mercury API 只开放到 2026 年 12 月 28 日，Inception 选项现已无法使用。
+
 **服务商会按用量向你收费。** 开始使用前，先在服务商那里设好消费上限，并查看 [OpenAI 价格](https://developers.openai.com/api/docs/pricing)和 [Realtime 费用说明](https://developers.openai.com/api/docs/guides/realtime-costs)。影响费用的几点：
 
 - Realtime 对话按 token 计费。每一轮都会重新发送之前的对话，会话越长越贵。换话题时建议新开会话。

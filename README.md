@@ -81,6 +81,8 @@ Enter keys in the app under **Settings**. They are stored in the Keychain. The a
 | DeepSeek | Optional. Text step of the Non-Realtime route (`deepseek-flash`) | [platform.deepseek.com/api_keys](https://platform.deepseek.com/api_keys) |
 | Inception | Optional. Text step of the Non-Realtime route (`mercury-3`) | [platform.inceptionlabs.ai](https://platform.inceptionlabs.ai/dashboard/api-keys) |
 
+Inception shut down its Mercury API after December 28, 2026, so the Inception option no longer works.
+
 **The providers charge you for usage.** Set a spending limit with them before you start. Check [OpenAI's prices](https://developers.openai.com/api/docs/pricing) and [Realtime cost guide](https://developers.openai.com/api/docs/guides/realtime-costs). Some things that affect cost:
 
 - Realtime conversations are billed by token. Each turn sends the earlier conversation again, so long sessions cost more. Start a new session when you change topic.
