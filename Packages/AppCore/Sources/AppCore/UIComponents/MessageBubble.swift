@@ -13,6 +13,8 @@ public struct MessageBubbleSnapshot: Identifiable, Equatable, Sendable {
     public let audioAssetId: String?
     public let languageFlag: String
     public let timestamp: Date
+    /// 点「朗读」要念的文字：有译文念译文；跟读念例句 / 反馈本身，不念翻译和分数
+    public let speechText: String
 
     public var hasAudio: Bool {
         audioData != nil || audioAssetId != nil
@@ -33,7 +35,8 @@ public struct MessageBubbleSnapshot: Identifiable, Equatable, Sendable {
         audioData: Data?,
         audioAssetId: String?,
         languageFlag: String,
-        timestamp: Date
+        timestamp: Date,
+        speechText: String? = nil
     ) {
         self.id = id
         self.isUser = isUser
@@ -43,18 +46,23 @@ public struct MessageBubbleSnapshot: Identifiable, Equatable, Sendable {
         self.audioAssetId = audioAssetId
         self.languageFlag = languageFlag
         self.timestamp = timestamp
+        let translated = (translatedText ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        self.speechText = speechText
+            ?? (translated.isEmpty ? originalText.trimmingCharacters(in: .whitespacesAndNewlines) : translated)
     }
 
-    public init(message: Message) {
+    /// `audioData`：刚合成、不写进 `Message` 的音频
+    public init(message: Message, audioData: Data? = nil) {
         self.init(
             id: message.id,
             isUser: message.isUser,
             originalText: message.originalText,
             translatedText: message.translatedText,
-            audioData: message.audioData,
+            audioData: audioData ?? message.audioData,
             audioAssetId: message.audioAssetId,
             languageFlag: message.languageFlag,
-            timestamp: message.timestamp
+            timestamp: message.timestamp,
+            speechText: message.practiceSession?.type == .shadowing ? message.originalText : nil
         )
     }
 }

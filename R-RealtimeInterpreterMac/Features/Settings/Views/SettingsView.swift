@@ -750,7 +750,7 @@ struct SettingsView: View {
                 }
             }
 
-            Text("Each provider has its own levels. gpt-6-luna and deepseek-flash can skip reasoning, and the lowest level for mercury-3 is instant. Higher levels are slower and set aside extra reasoning tokens on top of the reply length.")
+            Text("Each provider has its own levels. gpt-6-luna and deepseek-flash can both skip reasoning. Higher levels are slower and set aside extra reasoning tokens on top of the reply length.")
                 .foregroundStyle(.secondary)
         }
     }
@@ -895,7 +895,6 @@ struct ProviderStatusRow: View {
         switch provider {
         case .openAI: return "waveform.circle"
         case .deepSeek: return "bolt.circle"
-        case .inception: return "text.bubble"
         }
     }
 }

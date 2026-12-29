@@ -12,7 +12,6 @@ public final class ShadowingViewModel: BaseRealtimeViewModel {
     @Published public var currentSession: PracticeSession? {
         didSet {
             activeRecordLease.update(currentSession)
-            syncRecordedConnectionMode(currentSession?.connectionMode)
         }
     }
     @Published public var pronunciationScore: Double?
@@ -23,10 +22,17 @@ public final class ShadowingViewModel: BaseRealtimeViewModel {
     private let existingSessionId: UUID?
     private var pendingUserAudioData: Data?
     private var isSessionActive = false
+    /// 每开始一轮回复加一：合成较慢时，迟到的语音不能打断或改动新一轮的状态
+    private var responseGeneration = 0
+    /// 最近一条自动播放的消息；新一句到了可以接着播，用户自己点开的（包括重听这一条）不抢
+    private var autoPlayedMessageId: UUID?
 
     public var isConnected: Bool {
         connectionState == .connected && isSessionActive
     }
+    /// 跟读的语音都是单独合成的，WebRTC 会话也能缓存和重放
+    public override var isWebRTCAudioSession: Bool { false }
+
     private var latestPrompt: String?
     private var latestPromptTranslation: String?
 
@@ -51,10 +57,9 @@ public final class ShadowingViewModel: BaseRealtimeViewModel {
         currentSession = existingSession
         // 本类 init 内赋值不触发 didSet，手动登记
         activeRecordLease.update(existingSession)
-        syncRecordedConnectionMode(existingSession?.connectionMode)
         if let existingSession {
             messages = existingSession.messages?.sorted { $0.timestamp < $1.timestamp } ?? []
-            messageSnapshots = messages.map(MessageBubbleSnapshot.init)
+            messageSnapshots = messages.map { MessageBubbleSnapshot(message: $0) }
             pronunciationScore = existingSession.score
             restorePrompt(from: messages)
         }
@@ -125,7 +130,6 @@ public final class ShadowingViewModel: BaseRealtimeViewModel {
                 currentSession = session
             } else {
                 reopenCurrentSessionIfEnded()
-                markContinuedSessionAsWebRTCIfNeeded()
             }
 
             isAutoPlayEnabled = settings.autoPlayEnabled
@@ -256,6 +260,12 @@ public final class ShadowingViewModel: BaseRealtimeViewModel {
         """
     }
 
+    /// 只念反馈，不念标签、听到的内容和分数；格式不对就不念
+    public override func nonRealtimeSpokenText(from responseText: String) -> String? {
+        guard let feedback = decodeFeedback(from: responseText)?.feedback, !feedback.isEmpty else { return nil }
+        return feedback
+    }
+
     public override func handleNonRealtimeExchange(
         transcript: String,
         responseText: String,
@@ -263,92 +273,35 @@ public final class ShadowingViewModel: BaseRealtimeViewModel {
         assistantAudioAssetId: String?,
         assistantAudioData: Data?
     ) async {
-        let output = decodeShadowingOutput(from: responseText)
         let target = settings.targetLanguage.rawValue
-        let userLanguage = Language.detectedCode(in: transcript, fallback: target)
+        let feedback = decodeFeedback(from: responseText)
+        if let feedback { applyScore(feedback) }
 
-        if case .feedback(let payload) = output {
-            let clampedScore = min(max(payload.score, 0), 100)
-            pronunciationScore = clampedScore
-            currentSession?.score = clampedScore
-            currentSession?.feedback = payload.feedback
+        let userMessage = Message(
+            role: .user,
+            originalText: feedback.map { $0.heard.isEmpty ? transcript : $0.heard } ?? transcript,
+            translatedText: nil,
+            audioAssetId: userAudioAssetId,
+            timestamp: Date(),
+            sourceLanguage: Language.detectedCode(in: transcript, fallback: target),
+            targetLanguage: target
+        )
+        userMessage.practiceSession = persistedCurrentSession()
+        messages.append(userMessage)
+        messageSnapshots.append(MessageBubbleSnapshot(message: userMessage))
 
-            let userMessage = Message(
-                role: .user,
-                originalText: payload.heard.isEmpty ? transcript : payload.heard,
-                translatedText: nil,
-                audioAssetId: userAudioAssetId,
-                timestamp: Date(),
-                sourceLanguage: userLanguage,
-                targetLanguage: target
-            )
-            userMessage.practiceSession = persistedCurrentSession()
-            messages.append(userMessage)
-            messageSnapshots.append(MessageBubbleSnapshot(message: userMessage))
-
-            let assistantMessage = Message(
-                role: .assistant,
-                originalText: payload.feedback,
-                translatedText: String(localized: "Score: \(Int(clampedScore))", bundle: .module),
-                audioData: nil,
-                audioAssetId: assistantAudioAssetId,
-                timestamp: Date(),
-                // 反馈语言按实际输出文本检测（target 只作兜底）
-                sourceLanguage: Language.detectedCode(in: payload.feedback, fallback: target),
-                targetLanguage: target
-            )
-            assistantMessage.practiceSession = persistedCurrentSession()
-            messages.append(assistantMessage)
-            let assistantSnapshot = MessageBubbleSnapshot(
-                id: assistantMessage.id,
-                isUser: assistantMessage.isUser,
-                originalText: assistantMessage.originalText,
-                translatedText: assistantMessage.translatedText,
-                audioData: assistantAudioData,
-                audioAssetId: assistantMessage.audioAssetId,
-                languageFlag: assistantMessage.languageFlag,
-                timestamp: assistantMessage.timestamp
-            )
-            messageSnapshots.append(assistantSnapshot)
-        } else {
-            let userMessage = Message(
-                role: .user,
-                originalText: transcript,
-                translatedText: nil,
-                audioAssetId: userAudioAssetId,
-                timestamp: Date(),
-                sourceLanguage: userLanguage,
-                targetLanguage: target
-            )
-            userMessage.practiceSession = persistedCurrentSession()
-            messages.append(userMessage)
-            messageSnapshots.append(MessageBubbleSnapshot(message: userMessage))
-
-            let assistantMessage = Message(
-                role: .assistant,
-                originalText: responseText,
-                translatedText: nil,
-                audioData: nil,
-                audioAssetId: assistantAudioAssetId,
-                timestamp: Date(),
-                // 原始输出按实际文本检测（target 只作兜底）
-                sourceLanguage: Language.detectedCode(in: responseText, fallback: target),
-                targetLanguage: target
-            )
-            assistantMessage.practiceSession = persistedCurrentSession()
-            messages.append(assistantMessage)
-            let assistantSnapshot = MessageBubbleSnapshot(
-                id: assistantMessage.id,
-                isUser: assistantMessage.isUser,
-                originalText: assistantMessage.originalText,
-                translatedText: assistantMessage.translatedText,
-                audioData: assistantAudioData,
-                audioAssetId: assistantMessage.audioAssetId,
-                languageFlag: assistantMessage.languageFlag,
-                timestamp: assistantMessage.timestamp
-            )
-            messageSnapshots.append(assistantSnapshot)
-        }
+        let assistantMessage = feedback.map(feedbackMessage) ?? Message(
+            role: .assistant,
+            originalText: responseText,
+            timestamp: Date(),
+            // 原始输出按实际文本检测（target 只作兜底）
+            sourceLanguage: Language.detectedCode(in: responseText, fallback: target),
+            targetLanguage: target
+        )
+        assistantMessage.audioAssetId = assistantAudioAssetId
+        assistantMessage.practiceSession = persistedCurrentSession()
+        messages.append(assistantMessage)
+        messageSnapshots.append(MessageBubbleSnapshot(message: assistantMessage, audioData: assistantAudioData))
 
         saveModelContext("save messages")
 
@@ -396,95 +349,49 @@ public final class ShadowingViewModel: BaseRealtimeViewModel {
     }
 
     // MARK: - Override Response Handling
-    private struct PromptPayload: Decodable {
+    private struct PromptPayload {
         let prompt: String
         let translation: String
     }
 
-    private struct FeedbackPayload: Decodable {
+    private struct FeedbackPayload {
         let heard: String
         let feedback: String
         let score: Double
     }
 
-    private enum ShadowingOutput {
-        case prompt(PromptPayload)
-        case feedback(FeedbackPayload)
-    }
-
-    public override func handleReceivedAudio(_ audioData: Data) async {
-        appendToAudioBuffer(audioData)
-    }
-
     public override func handleResponseStart() async {
+        responseGeneration += 1
+        // 自动断句：说完一句服务端马上开始回复，这时取走录音，回复期间说的下一句不会混进来
+        // （手动提交在 stopRecordingManual 里取）
+        if settings.vadAutoMode {
+            pendingUserAudioData = getCurrentInputAudioBuffer()
+            clearInputAudioBuffer()
+        }
         vadState = .processing
         setCurrentAudioBuffer(Data())
         setCurrentOutputText("")
     }
 
     public override func handleResponseDone() async {
+        // 首个 await 之前取走并清空：合成语音期间到达的下一轮内容不能被抹掉
         let outputText = getCurrentOutputText().trimmingCharacters(in: .whitespacesAndNewlines)
-        let audioData = getCurrentAudioBuffer()
-        let assetId: String? = audioData.isEmpty ? nil : await audioAssetStore.save(audioData)
+        setCurrentAudioBuffer(Data())
+        setCurrentOutputText("")
+        let generation = responseGeneration
 
-        let output = decodeShadowingOutput(from: outputText)
-
-        let source = settings.sourceLanguage.rawValue
         let target = settings.targetLanguage.rawValue
 
-        switch output {
-        case .prompt(let payload):
-            latestPrompt = payload.prompt
-            latestPromptTranslation = payload.translation
+        if let payload = decodePrompt(from: outputText) {
+            await appendPrompt(payload, generation: generation)
+        } else if let payload = decodeFeedback(from: outputText) {
+            applyScore(payload)
 
-            let assistantMessage = Message(
-                role: .assistant,
-                originalText: payload.prompt,
-                translatedText: payload.translation.isEmpty ? nil : payload.translation,
-                audioData: nil,
-                audioAssetId: assetId,
-                timestamp: Date(),
-                sourceLanguage: target,
-                targetLanguage: source
-            )
-            assistantMessage.practiceSession = persistedCurrentSession()
-            messages.append(assistantMessage)
-            let assistantSnapshot = MessageBubbleSnapshot(
-                id: assistantMessage.id,
-                isUser: assistantMessage.isUser,
-                originalText: assistantMessage.originalText,
-                translatedText: assistantMessage.translatedText,
-                audioData: audioData.isEmpty ? nil : audioData,
-                audioAssetId: assistantMessage.audioAssetId,
-                languageFlag: assistantMessage.languageFlag,
-                timestamp: assistantMessage.timestamp
-            )
-            messageSnapshots.append(assistantSnapshot)
-            promptSnapshot = assistantSnapshot
-
-            // 立即保存到数据库
-            saveModelContext("save messages")
-
-            if isAutoPlayEnabled, assistantSnapshot.hasAudio {
-                await playMessageSnapshot(assistantSnapshot, logScope: "ShadowingViewModel")
-            } else {
-                restoreReadyStateAfterResponse()
-            }
-
-        case .feedback(let payload):
-            // 确保评分在 0-100 范围内
-            let clampedScore = min(max(payload.score, 0), 100)
-            pronunciationScore = clampedScore
-            if let session = currentSession {
-                session.score = clampedScore
-                // 重评时 feedback 与 score 必须同批更新，否则历史里是旧评语 + 新分数
-                session.feedback = payload.feedback
-            }
-
-            // 保存用户跟读音频
             let userAudioData = pendingUserAudioData ?? Data()
-            let userAssetId: String? = userAudioData.isEmpty ? nil : await audioAssetStore.save(userAudioData)
             pendingUserAudioData = nil
+            let userLanguage = resolvedCurrentInputLanguage(fallback: target, text: payload.heard)
+            clearCurrentInputLanguage()
+            let userAssetId: String? = userAudioData.isEmpty ? nil : await audioAssetStore.save(userAudioData)
 
             let userMessage = Message(
                 role: .user,
@@ -492,86 +399,96 @@ public final class ShadowingViewModel: BaseRealtimeViewModel {
                 translatedText: nil,
                 audioAssetId: userAssetId,
                 timestamp: Date(),
-                sourceLanguage: resolvedCurrentInputLanguage(fallback: target, text: payload.heard),
+                sourceLanguage: userLanguage,
                 targetLanguage: target
             )
-            clearCurrentInputLanguage()
             userMessage.practiceSession = persistedCurrentSession()
             messages.append(userMessage)
             messageSnapshots.append(MessageBubbleSnapshot(message: userMessage))
 
-            let assistantMessage = Message(
-                role: .assistant,
-                originalText: payload.feedback.isEmpty ? String(localized: "(No feedback)", bundle: .module) : payload.feedback,
-                translatedText: String(localized: "Score: \(Int(clampedScore))", bundle: .module),
-                audioData: nil,
-                audioAssetId: assetId,
-                timestamp: Date(),
-                // 反馈语言按实际输出文本检测（target 只作兜底）
-                sourceLanguage: Language.detectedCode(in: payload.feedback, fallback: target),
-                targetLanguage: target
-            )
-            assistantMessage.practiceSession = persistedCurrentSession()
-            messages.append(assistantMessage)
-            let assistantSnapshot = MessageBubbleSnapshot(
-                id: assistantMessage.id,
-                isUser: assistantMessage.isUser,
-                originalText: assistantMessage.originalText,
-                translatedText: assistantMessage.translatedText,
-                audioData: audioData.isEmpty ? nil : audioData,
-                audioAssetId: assistantMessage.audioAssetId,
-                languageFlag: assistantMessage.languageFlag,
-                timestamp: assistantMessage.timestamp
-            )
-            messageSnapshots.append(assistantSnapshot)
-
-            // 立即保存到数据库
-            saveModelContext("save messages")
-
-            if isAutoPlayEnabled, assistantSnapshot.hasAudio {
-                await playMessageSnapshot(assistantSnapshot, logScope: "ShadowingViewModel")
-            } else {
-                restoreReadyStateAfterResponse()
-            }
-
-        case .none:
-            let assistantMessage = Message(
+            await appendAssistantMessage(feedbackMessage(payload), spokenText: payload.feedback, generation: generation)
+        } else {
+            // 格式不对的输出只显示，不念
+            let message = Message(
                 role: .assistant,
                 originalText: outputText.isEmpty ? String(localized: "(No readable text received)", bundle: .module) : outputText,
-                translatedText: nil,
-                audioData: nil,
-                audioAssetId: assetId,
                 timestamp: Date(),
                 // 解析失败时的原始输出语言不定，按实际文本检测（target 只作兜底）
                 sourceLanguage: Language.detectedCode(in: outputText, fallback: target),
-                targetLanguage: source
+                targetLanguage: settings.sourceLanguage.rawValue
             )
-            assistantMessage.practiceSession = persistedCurrentSession()
-            messages.append(assistantMessage)
-            let assistantSnapshot = MessageBubbleSnapshot(
-                id: assistantMessage.id,
-                isUser: assistantMessage.isUser,
-                originalText: assistantMessage.originalText,
-                translatedText: assistantMessage.translatedText,
-                audioData: audioData.isEmpty ? nil : audioData,
-                audioAssetId: assistantMessage.audioAssetId,
-                languageFlag: assistantMessage.languageFlag,
-                timestamp: assistantMessage.timestamp
-            )
-            messageSnapshots.append(assistantSnapshot)
+            await appendAssistantMessage(message, spokenText: nil, generation: generation)
+        }
+    }
 
-            // 立即保存到数据库
-            saveModelContext("save messages")
+    // MARK: - Messages
+    private func appendPrompt(_ payload: PromptPayload, generation: Int) async {
+        latestPrompt = payload.prompt
+        latestPromptTranslation = payload.translation
+        let message = Message(
+            role: .assistant,
+            originalText: payload.prompt,
+            translatedText: payload.translation.isEmpty ? nil : payload.translation,
+            timestamp: Date(),
+            sourceLanguage: settings.targetLanguage.rawValue,
+            targetLanguage: settings.sourceLanguage.rawValue
+        )
+        await appendAssistantMessage(message, isPrompt: true, spokenText: payload.prompt, generation: generation)
+    }
 
-            if isAutoPlayEnabled, assistantSnapshot.hasAudio {
-                await playMessageSnapshot(assistantSnapshot, logScope: "ShadowingViewModel")
-            } else {
-                restoreReadyStateAfterResponse()
-            }
+    /// 记下评分；重评时 feedback 与 score 必须同批更新，否则历史里是旧评语 + 新分数
+    private func applyScore(_ payload: FeedbackPayload) {
+        pronunciationScore = payload.score
+        currentSession?.score = payload.score
+        currentSession?.feedback = payload.feedback
+    }
+
+    private func feedbackMessage(_ payload: FeedbackPayload) -> Message {
+        let target = settings.targetLanguage.rawValue
+        return Message(
+            role: .assistant,
+            originalText: payload.feedback.isEmpty ? String(localized: "(No feedback)", bundle: .module) : payload.feedback,
+            translatedText: String(localized: "Score: \(Int(payload.score))", bundle: .module),
+            timestamp: Date(),
+            // 反馈语言按实际输出文本检测（target 只作兜底）
+            sourceLanguage: Language.detectedCode(in: payload.feedback, fallback: target),
+            targetLanguage: target
+        )
+    }
+
+    /// 追加一条 AI 消息：文字先显示，要念的那一句随后合成并补到同一条上。
+    /// generation 是这条回复所属的轮次，要在调用方首个 await 之前取
+    private func appendAssistantMessage(_ message: Message, isPrompt: Bool = false, spokenText: String?, generation: Int) async {
+        let id = message.id
+        message.practiceSession = persistedCurrentSession()
+        messages.append(message)
+        let snapshot = MessageBubbleSnapshot(message: message)
+        messageSnapshots.append(snapshot)
+        if isPrompt { promptSnapshot = snapshot }
+        // 立即保存到数据库
+        saveModelContext("save messages")
+
+        var spoken: MessageBubbleSnapshot?
+        if let spokenText, !spokenText.isEmpty, let speech = await synthesizeOptionalSpeech(spokenText) {
+            // 合成期间会话已结束或换了一场：消息不在了，语音已缓存，历史里点朗读直接能放
+            guard let index = messageSnapshots.firstIndex(where: { $0.id == id }) else { return }
+            message.audioAssetId = speech.assetId
+            let updated = MessageBubbleSnapshot(message: message, audioData: speech.data)
+            messageSnapshots[index] = updated
+            if promptSnapshot?.id == id { promptSnapshot = updated }
+            saveModelContext("save speech")
+            spoken = updated
         }
 
-        setCurrentAudioBuffer(Data())
-        setCurrentOutputText("")
+        // 保存录音或合成期间又开始了新一轮：只补上音频，播放和状态归新一轮管
+        guard generation == responseGeneration, messageSnapshots.last?.id == id else { return }
+        let userIsListening = activePlaybackIsPlaying && activePlaybackMessageId != autoPlayedMessageId
+        if let spoken, isAutoPlayEnabled, isSessionActive, !isAwayFromPage, vadState != .recording, !userIsListening {
+            autoPlayedMessageId = id
+            await playMessageSnapshot(spoken, logScope: "ShadowingViewModel")
+        } else if vadState == .processing {
+            restoreReadyStateAfterResponse()
+        }
     }
 
     private func startNonRealtimeSession() async {
@@ -623,39 +540,8 @@ public final class ShadowingViewModel: BaseRealtimeViewModel {
                 settings: settings,
                 systemPrompt: prompt
             )
-            if let payload = decodeShadowingOutput(from: text),
-               case .prompt(let promptPayload) = payload {
-                latestPrompt = promptPayload.prompt
-                latestPromptTranslation = promptPayload.translation
-                let speech = await synthesizeOptionalSpeech(promptPayload.prompt)
-                let assistantMessage = Message(
-                    role: .assistant,
-                    originalText: promptPayload.prompt,
-                    translatedText: promptPayload.translation,
-                    audioData: nil,
-                    audioAssetId: speech?.assetId,
-                    timestamp: Date(),
-                    sourceLanguage: settings.targetLanguage.rawValue,
-                    targetLanguage: settings.sourceLanguage.rawValue
-                )
-                assistantMessage.practiceSession = persistedCurrentSession()
-                messages.append(assistantMessage)
-                let assistantSnapshot = MessageBubbleSnapshot(
-                    id: assistantMessage.id,
-                    isUser: assistantMessage.isUser,
-                    originalText: assistantMessage.originalText,
-                    translatedText: assistantMessage.translatedText,
-                    audioData: speech?.data,
-                    audioAssetId: assistantMessage.audioAssetId,
-                    languageFlag: assistantMessage.languageFlag,
-                    timestamp: assistantMessage.timestamp
-                )
-                messageSnapshots.append(assistantSnapshot)
-                promptSnapshot = assistantSnapshot
-                saveModelContext("save messages")
-                if isAutoPlayEnabled, assistantSnapshot.hasAudio {
-                    await playMessageSnapshot(assistantSnapshot, logScope: "ShadowingViewModel")
-                }
+            if let payload = decodePrompt(from: text) {
+                await appendPrompt(payload, generation: responseGeneration)
             } else {
                 let fallback = text.trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !fallback.isEmpty else {
@@ -663,38 +549,7 @@ public final class ShadowingViewModel: BaseRealtimeViewModel {
                     vadState = .error(appError?.message ?? String(localized: "Couldn’t create an example", bundle: .module))
                     return
                 }
-                latestPrompt = fallback
-                latestPromptTranslation = nil
-                promptSnapshot = nil
-                let speech = await synthesizeOptionalSpeech(fallback)
-                let assistantMessage = Message(
-                    role: .assistant,
-                    originalText: fallback,
-                    translatedText: nil,
-                    audioData: nil,
-                    audioAssetId: speech?.assetId,
-                    timestamp: Date(),
-                    sourceLanguage: settings.targetLanguage.rawValue,
-                    targetLanguage: settings.sourceLanguage.rawValue
-                )
-                assistantMessage.practiceSession = persistedCurrentSession()
-                messages.append(assistantMessage)
-                let assistantSnapshot = MessageBubbleSnapshot(
-                    id: assistantMessage.id,
-                    isUser: assistantMessage.isUser,
-                    originalText: assistantMessage.originalText,
-                    translatedText: assistantMessage.translatedText,
-                    audioData: speech?.data,
-                    audioAssetId: assistantMessage.audioAssetId,
-                    languageFlag: assistantMessage.languageFlag,
-                    timestamp: assistantMessage.timestamp
-                )
-                messageSnapshots.append(assistantSnapshot)
-                promptSnapshot = assistantSnapshot
-                saveModelContext("save messages")
-                if isAutoPlayEnabled, assistantSnapshot.hasAudio {
-                    await playMessageSnapshot(assistantSnapshot, logScope: "ShadowingViewModel")
-                }
+                await appendPrompt(PromptPayload(prompt: fallback, translation: ""), generation: responseGeneration)
             }
         } catch {
             setError(.unknown(String(localized: "Couldn’t create an example: \(error.localizedDescription)", bundle: .module)))
@@ -703,104 +558,34 @@ public final class ShadowingViewModel: BaseRealtimeViewModel {
     }
 
     // MARK: - Decoding
-    private func decodeShadowingOutput(from outputText: String) -> ShadowingOutput? {
-        let cleaned = normalizeOutputText(outputText)
-
-        if let prompt = decodeJSON(PromptPayload.self, cleaned) {
-            return .prompt(prompt)
-        }
-        if let feedback = decodeJSON(FeedbackPayload.self, cleaned) {
-            return .feedback(feedback)
-        }
-
-        if let jsonSubstring = extractJSONObjectSubstring(from: cleaned) {
-            if let prompt = decodeJSON(PromptPayload.self, jsonSubstring) {
-                return .prompt(prompt)
-            }
-            if let feedback = decodeJSON(FeedbackPayload.self, jsonSubstring) {
-                return .feedback(feedback)
-            }
-        }
-
-        if let prompt = decodePromptLabeledText(cleaned) {
-            return .prompt(prompt)
-        }
-        if let feedback = decodeFeedbackLabeledText(cleaned) {
-            return .feedback(feedback)
-        }
-
-        return nil
+    private func decodePrompt(from text: String) -> PromptPayload? {
+        guard let values = Self.labeledValues(["PROMPT", "TRANSLATION"], in: text), !values[0].isEmpty else { return nil }
+        return PromptPayload(prompt: values[0], translation: values[1])
     }
 
-    private func normalizeOutputText(_ text: String) -> String {
-        text
-            .replacingOccurrences(of: "```json", with: "")
-            .replacingOccurrences(of: "```", with: "")
-            .replacingOccurrences(of: "\u{201C}", with: "\"")
-            .replacingOccurrences(of: "\u{201D}", with: "\"")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
+    private func decodeFeedback(from text: String) -> FeedbackPayload? {
+        guard let values = Self.labeledValues(["HEARD", "FEEDBACK", "SCORE"], in: text),
+              // 「95/100」「95 分」只取开头的数字
+              let score = Double(values[2].prefix { $0.isASCII && ($0.isNumber || $0 == ".") }) else { return nil }
+        return FeedbackPayload(heard: values[0], feedback: values[1], score: min(max(score, 0), 100))
     }
 
-    private func extractJSONObjectSubstring(from text: String) -> String? {
-        guard let start = text.firstIndex(of: "{"),
-              let end = text.lastIndex(of: "}") else { return nil }
-        guard start < end else { return nil }
-        return String(text[start...end])
-    }
-
-    private func decodeJSON<T: Decodable>(_ type: T.Type, _ text: String) -> T? {
-        guard let data = text.data(using: .utf8) else { return nil }
-        return try? JSONDecoder().decode(type, from: data)
-    }
-
-    private func decodePromptLabeledText(_ text: String) -> PromptPayload? {
-        let lines = text
-            .split(whereSeparator: \.isNewline)
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-
-        var prompt: String?
-        var translation: String?
-
-        for line in lines {
-            if line.uppercased().hasPrefix("PROMPT:") {
-                prompt = String(line.dropFirst("PROMPT:".count)).trimmingCharacters(in: .whitespacesAndNewlines)
-            } else if line.uppercased().hasPrefix("TRANSLATION:") {
-                translation = String(line.dropFirst("TRANSLATION:".count)).trimmingCharacters(in: .whitespacesAndNewlines)
-            }
+    /// 按顺序取出「标签: 内容」格式的各项内容，缺一项就返回 nil。
+    /// 模型偶尔会在前面多说一句（甚至带「feedback:」这样的词），所以只认大写标签，并从上一个标签后面接着找
+    nonisolated static func labeledValues(_ labels: [String], in text: String) -> [String]? {
+        var found: [Range<String.Index>] = []
+        for label in labels {
+            let rest = (found.last?.upperBound ?? text.startIndex)..<text.endIndex
+            guard let range = text.range(of: "\(label)\\**\\s*[:：]", options: .regularExpression, range: rest) else { return nil }
+            found.append(range)
         }
-
-        if let prompt, let translation {
-            return PromptPayload(prompt: prompt, translation: translation)
+        return found.enumerated().map { index, label in
+            let end = index + 1 < found.count ? found[index + 1].lowerBound : text.endIndex
+            let lines = text[label.upperBound..<end]
+                .split(whereSeparator: \.isNewline)
+                .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: "*`").union(.whitespaces)) }
+            return lines.first { !$0.isEmpty } ?? ""
         }
-
-        return nil
-    }
-
-    private func decodeFeedbackLabeledText(_ text: String) -> FeedbackPayload? {
-        let lines = text
-            .split(whereSeparator: \.isNewline)
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-
-        var heard: String?
-        var feedback: String?
-        var score: Double?
-
-        for line in lines {
-            if line.uppercased().hasPrefix("HEARD:") {
-                heard = String(line.dropFirst("HEARD:".count)).trimmingCharacters(in: .whitespacesAndNewlines)
-            } else if line.uppercased().hasPrefix("FEEDBACK:") {
-                feedback = String(line.dropFirst("FEEDBACK:".count)).trimmingCharacters(in: .whitespacesAndNewlines)
-            } else if line.uppercased().hasPrefix("SCORE:") {
-                let s = String(line.dropFirst("SCORE:".count)).trimmingCharacters(in: .whitespacesAndNewlines)
-                score = Double(s)
-            }
-        }
-
-        if let heard, let feedback, let score {
-            return FeedbackPayload(heard: heard, feedback: feedback, score: score)
-        }
-
-        return nil
     }
 
     // MARK: - Settings
@@ -830,10 +615,12 @@ public final class ShadowingViewModel: BaseRealtimeViewModel {
 
     // MARK: - Message Playback
     public func playMessage(_ message: Message) async {
+        autoPlayedMessageId = nil
         await playMessageSnapshot(MessageBubbleSnapshot(message: message), logScope: "ShadowingViewModel")
     }
 
     public func playSnapshot(_ snapshot: MessageBubbleSnapshot) async {
+        autoPlayedMessageId = nil
         await playMessageSnapshot(snapshot, logScope: "ShadowingViewModel")
     }
 
@@ -888,21 +675,6 @@ public final class ShadowingViewModel: BaseRealtimeViewModel {
             modelContext.insert(session)
         }
         return session
-    }
-
-    /// 在 WebSocket / 非实时录的会话上用 WebRTC 继续：新的 AI 回复只走 remote track、没有缓存音频，
-    /// 记录改记为 WebRTC，会话页和历史详情都按「无法朗读」处理，不会对 Realtime 已生成的内容补合成 TTS。
-    /// 反过来（WebRTC 录的会话用 WS 继续）不改：旧消息仍是 WebRTC 录的，新消息有缓存音频照常可播
-    private func markContinuedSessionAsWebRTCIfNeeded() {
-        guard let session = currentSession,
-              realtimeClient.currentMode == .webRTC,
-              session.connectionMode != ConnectionMode.webRTC.rawValue else { return }
-        session.connectionMode = ConnectionMode.webRTC.rawValue
-        syncRecordedConnectionMode(session.connectionMode)
-        if session.modelContext != nil {
-            saveModelContext("continue session over WebRTC")
-        }
-        logInfo("[ShadowingViewModel]Continued session over WebRTC, record connection mode set to webrtc")
     }
 
     /// 在已结束的记录上继续（「继续上次」、离页后回来再开始）时重新打开，

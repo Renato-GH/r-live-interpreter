@@ -54,7 +54,9 @@ open class BaseRealtimeViewModel: ObservableObject {
     public let activeRecordLease = ActiveRecordLease()
 
     // MARK: - Private State (通过方法访问)
-    private var isRecording = false
+    private var isRecording = false {
+        didSet { if isRecording { recordingPausedForPlayback = false } }
+    }
     private var isMicrophoneEnabled = false  // 麦克风开关状态（用户控制）
     private var currentAudioBuffer: Data = Data()
     private var currentOutputText = ""
@@ -65,6 +67,8 @@ open class BaseRealtimeViewModel: ObservableObject {
     private var deferredInputLanguageFallback: String?
     private var currentInputAudioBuffer: Data = Data()
     private var isCapturingInputAudio = false
+    /// 播放前停掉了录音，播完要恢复。换播另一条时一直保留到最后一条播完；期间重新开麦、关麦、离页或结束会话则作废
+    private var recordingPausedForPlayback = false
     private var interruptionObserver: NSObjectProtocol?
     private var clientErrorCancellable: AnyCancellable?
     private var apiKeyChangeCancellable: AnyCancellable?
@@ -94,7 +98,7 @@ open class BaseRealtimeViewModel: ObservableObject {
 
     /// 当前会话里没有缓存音频的 AI 消息是否按 WebRTC 规则处理（显示「无法朗读」、不补合成 TTS）。
     /// 有会话记录时按记录的连接模式，和历史详情一致；还没有记录时按当前设置
-    public var isWebRTCAudioSession: Bool {
+    open var isWebRTCAudioSession: Bool {
         guard let recordedConnectionMode else { return settings.isLiveWebRTCAudio }
         return ConnectionMode.isWebRTCRecording(recordedConnectionMode, fallback: settings.connectionMode)
     }
@@ -814,6 +818,11 @@ open class BaseRealtimeViewModel: ObservableObject {
             : "You are a voice assistant. Based on the transcript of the user's speech, give a short, natural reply. Do not use Markdown, JSON, prefix labels or explanatory notes."
     }
 
+    /// 回复里要念出来的部分；默认整段都念，nil 表示不念
+    open func nonRealtimeSpokenText(from responseText: String) -> String? {
+        responseText
+    }
+
     open func handleNonRealtimeExchange(
         transcript: String,
         responseText: String,
@@ -872,7 +881,8 @@ open class BaseRealtimeViewModel: ObservableObject {
                 pcm16Audio: userAudioData,
                 settings: settings,
                 systemPrompt: nonRealtimeSystemPrompt,
-                history: nonRealtimeHistory
+                history: nonRealtimeHistory,
+                spokenText: nonRealtimeSpokenText
             )
             // 管线成功后才落盘用户音频：失败时不会留下没有消息引用的孤儿资产
             let userAssetId: String? = userAudioData.isEmpty ? nil : await audioAssetStore.save(userAudioData)
@@ -943,6 +953,7 @@ open class BaseRealtimeViewModel: ObservableObject {
 
         isRecording = false
         isCapturingInputAudio = false
+        recordingPausedForPlayback = false
         manualRecordingTarget = false
         if resetMicrophone {
             isMicrophoneEnabled = false
@@ -1147,6 +1158,7 @@ open class BaseRealtimeViewModel: ObservableObject {
             return try await OpenAITTSService.shared.cachedSpeech(
                 input: text,
                 voice: settings.selectedVoice,
+                speed: settings.speechSpeed,
                 assetStore: audioAssetStore
             )
         } catch OpenAITTSError.invalidAPIKey {
@@ -1174,7 +1186,7 @@ open class BaseRealtimeViewModel: ObservableObject {
             return nil
         }
 
-        let text = ttsInputText(for: message)
+        let text = MessageBubbleSnapshot(message: message).speechText
         guard !text.isEmpty else {
             return nil
         }
@@ -1183,6 +1195,7 @@ open class BaseRealtimeViewModel: ObservableObject {
             let speech = try await OpenAITTSService.shared.cachedSpeech(
                 input: text,
                 voice: settings.selectedVoice,
+                speed: settings.speechSpeed,
                 assetStore: audioAssetStore
             )
             message.audioAssetId = speech.assetId
@@ -1211,7 +1224,7 @@ open class BaseRealtimeViewModel: ObservableObject {
             return nil
         }
 
-        let text = ttsInputText(for: snapshot)
+        let text = snapshot.speechText
         guard !text.isEmpty else {
             return nil
         }
@@ -1220,6 +1233,7 @@ open class BaseRealtimeViewModel: ObservableObject {
             let speech = try await OpenAITTSService.shared.cachedSpeech(
                 input: text,
                 voice: settings.selectedVoice,
+                speed: settings.speechSpeed,
                 assetStore: audioAssetStore
             )
             return PlaybackAudio(data: speech.data, sampleRate: AudioConfig.outputSampleRate)
@@ -1237,8 +1251,8 @@ open class BaseRealtimeViewModel: ObservableObject {
         // the remote media track. Do not synthesize it again just because it is not cached.
         // 判断依据是消息所属会话的录制模式（与历史页一致），而非当前全局设置——
         // 否则 WebRTC 录制的会话在切到 WebSocket 设置后会被重复合成（额外成本、音色不一致）
-        let recorded = message.conversation?.connectionMode ?? message.practiceSession?.connectionMode
-        let isWebRTC = ConnectionMode.isWebRTCRecording(recorded, fallback: settings.connectionMode)
+        let isWebRTC = message.practiceSession?.isWebRTCRecording(fallback: settings.connectionMode)
+            ?? ConnectionMode.isWebRTCRecording(message.conversation?.connectionMode, fallback: settings.connectionMode)
         return !(isWebRTC && !message.isUser)
     }
 
@@ -1246,22 +1260,6 @@ open class BaseRealtimeViewModel: ObservableObject {
         // 按会话记录的连接模式判断，不看当前设置：「继续上次」载入的 WebRTC 会话在 WS 设置下
         // 不能补合成（Realtime 已生成过、禁止重复 TTS）；非实时会话允许补合成
         !(isWebRTCAudioSession && !snapshot.isUser)
-    }
-
-    private func ttsInputText(for message: Message) -> String {
-        if let translated = message.translatedText,
-           !translated.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            return translated.trimmingCharacters(in: .whitespacesAndNewlines)
-        }
-        return message.originalText.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
-    private func ttsInputText(for snapshot: MessageBubbleSnapshot) -> String {
-        if let translated = snapshot.translatedText,
-           !translated.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            return translated.trimmingCharacters(in: .whitespacesAndNewlines)
-        }
-        return snapshot.originalText.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     // MARK: - Snapshot Playback
@@ -1327,17 +1325,17 @@ open class BaseRealtimeViewModel: ObservableObject {
         activePlaybackProgress = .zero
         activePlaybackIsPaused = false
 
-        let wasRecording = getIsRecording()
         do {
-            if wasRecording {
+            if getIsRecording() {
                 let recorder = audioRecorder
                 await recorder.stopRecording()
                 realtimeClient.setLocalAudioEnabled(false)
                 setIsRecording(false)
+                recordingPausedForPlayback = true
                 logInfo("[\(logScope)] Stopped recording before playback")
             }
 
-            setupActivePlaybackCallbacks(wasRecording: wasRecording, logScope: logScope)
+            setupActivePlaybackCallbacks(logScope: logScope)
             scheduleActivePlaybackFallback(messageId: messageId, audio: playbackAudio, speed: speed, logScope: logScope)
 
             vadState = .speaking
@@ -1351,7 +1349,7 @@ open class BaseRealtimeViewModel: ObservableObject {
             activePlaybackIsPlaying = false
             activePlaybackProgress = .zero
             // 播放失败同样要恢复此前停掉的录音，否则采集静默停止、UI 却显示监听中
-            await resumeRecordingAfterPlaybackIfNeeded(wasRecording: wasRecording, logScope: logScope)
+            await resumeRecordingAfterPlaybackIfNeeded(logScope: logScope)
             setError(.playbackFailed(error.localizedDescription))
             restoreReadyStateAfterResponse()
         }
@@ -1372,7 +1370,7 @@ open class BaseRealtimeViewModel: ObservableObject {
         activePlaybackProgress = .zero
     }
 
-    private func setupActivePlaybackCallbacks(wasRecording: Bool, logScope: String) {
+    private func setupActivePlaybackCallbacks(logScope: String) {
         playbackCallbackGeneration += 1
         let generation = playbackCallbackGeneration
         audioPlayer.onStateChanged = { [weak self] state in
@@ -1389,14 +1387,14 @@ open class BaseRealtimeViewModel: ObservableObject {
                     self.activePlaybackIsPaused = false
                     self.activePlaybackProgress = .zero
                     logInfo("[\(logScope)] Playback finished")
-                    await self.resumeRecordingAfterPlaybackIfNeeded(wasRecording: wasRecording, logScope: logScope)
+                    await self.resumeRecordingAfterPlaybackIfNeeded(logScope: logScope)
                     self.restoreReadyStateAfterResponse()
                 case .idle:
                     self.cancelActivePlaybackFallback()
                     self.activePlaybackIsPlaying = false
                     self.activePlaybackIsPaused = false
                     self.activePlaybackProgress = .zero
-                    await self.resumeRecordingAfterPlaybackIfNeeded(wasRecording: wasRecording, logScope: logScope)
+                    await self.resumeRecordingAfterPlaybackIfNeeded(logScope: logScope)
                     if self.vadState == .speaking {
                         self.restoreReadyStateAfterResponse()
                     }
@@ -1412,6 +1410,7 @@ open class BaseRealtimeViewModel: ObservableObject {
                     self.activePlaybackIsPlaying = false
                     self.activePlaybackIsPaused = false
                     self.activePlaybackProgress = .zero
+                    await self.resumeRecordingAfterPlaybackIfNeeded(logScope: logScope)
                     self.setError(.playbackFailed(error.localizedDescription))
                     self.restoreReadyStateAfterResponse()
                 case .loading:
@@ -1429,16 +1428,16 @@ open class BaseRealtimeViewModel: ObservableObject {
     }
 
     /// 使当前已安装的播放回调失效。切换播放目标时旧回调闭包虽被覆盖，
-    /// 但其 stop 事件派发的 Task 仍携带旧的 wasRecording,晚到执行会把
-    /// 麦克风在新播放期间重新打开——递增代次让这些过期 Task 直接忽略。
+    /// 但其 stop 事件派发的 Task 晚到执行会把麦克风在新播放期间重新打开——递增代次让这些过期 Task 直接忽略。
     func invalidateActivePlaybackCallbacks() {
         playbackCallbackGeneration += 1
     }
 
-    private func resumeRecordingAfterPlaybackIfNeeded(wasRecording: Bool, logScope: String) async {
+    private func resumeRecordingAfterPlaybackIfNeeded(logScope: String) async {
         // 新一轮播放可能已经开始（切换气泡等场景），播放期间绝不能恢复录音，
         // 否则麦克风会把扬声器输出当作用户语音采集上传
-        guard !activePlaybackIsPlaying else { return }
+        guard !activePlaybackIsPlaying, recordingPausedForPlayback else { return }
+        recordingPausedForPlayback = false
         // 会话已结束/断开时绝不复活麦克风：endSession 与播放停止回调存在
         // MainActor 竞态，不加此守卫会产生结束后的僵尸录音（音频会话被
         // 重新激活、系统录音指示灯常亮）
@@ -1446,7 +1445,7 @@ open class BaseRealtimeViewModel: ObservableObject {
             logInfo("[\(logScope)] Skip resuming recording after playback (session not connected)")
             return
         }
-        guard wasRecording, getIsRecording() == false else { return }
+        guard getIsRecording() == false else { return }
 
         do {
             let recorder = audioRecorder

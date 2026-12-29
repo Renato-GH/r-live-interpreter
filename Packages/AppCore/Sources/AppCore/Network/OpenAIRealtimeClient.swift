@@ -406,7 +406,7 @@ public    enum ConnectionState: Equatable {
 
         let sessionUpdate = SessionUpdateMessage(
             model: model.rawValue,
-            modalities: ["audio"],
+            modalities: mode.outputModalities,
             instructions: instructions,
             voice: voice,
             speed: speed,
@@ -462,7 +462,7 @@ public    enum ConnectionState: Equatable {
             noiseReductionType: noiseReductionType,
             voice: voice,
             instructions: instructions,
-            modalities: ["audio"],
+            modalities: mode.outputModalities,
             speed: speed
         )
 
@@ -478,7 +478,7 @@ public    enum ConnectionState: Equatable {
         logInfo("[RealtimeClient] Sending session.update to configure modalities...")
         let sessionUpdate = SessionUpdateMessage(
             model: model.rawValue,
-            modalities: ["audio"],
+            modalities: mode.outputModalities,
             instructions: instructions,
             voice: voice,
             speed: speed,
@@ -711,7 +711,7 @@ public    enum ConnectionState: Equatable {
         // 否则会话中改语言等操作会把它们静默重置
         let message = SessionUpdateMessage(
             model: model.rawValue,
-            modalities: ["audio"],  // 官方文档：不能同时请求 text 和 audio
+            modalities: mode.outputModalities,
             instructions: instructions,
             voice: voiceToUse,
             speed: lastConnectConfig?.speed ?? 1.0,
@@ -911,12 +911,11 @@ public    enum ConnectionState: Equatable {
         }
     }
 
-    /// 发送文本并触发模型回复。传输差异（WebSocket 需显式 response.create，WebRTC 文本输入自动响应）在此收口，调用方无需感知连接模式。
+    /// 发送文本并触发模型回复。两种连接方式都要显式发 response.create：
+    /// 服务端 VAD 只对语音自动回复，文字消息不会（2026-12-29 实测 WebRTC 也一样）
     public func sendTextAndRespond(_ text: String) async throws {
         try await sendText(text)
-        if currentMode == .webSocket {
-            try await createResponse()
-        }
+        try await createResponse()
     }
     
     // MARK: - Create Response

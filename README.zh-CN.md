@@ -27,7 +27,7 @@ Xcode 工程、target 和 App 仍沿用原名 RealtimeInterpreter。
 **其他**
 
 - 八种语言：中文、英语、意大利语、日语、韩语、西班牙语、法语、德语
-- WebRTC（默认，延迟更低）或 WebSocket（可以保存和回放 AI 语音）
+- WebRTC（默认，延迟更低）或 WebSocket（可以保存和回放 AI 语音）；影子跟读两种方式都能回放
 - 自动检测语音，或按住说话
 - 十种音色，可调语速
 - Mac 版可调消息字号
@@ -73,15 +73,12 @@ IOS_DEVICE_UDID='<你的设备 UDID>' ./scripts/deploy_ios.sh
 
 ## API key 和费用
 
-在 App 的「设置」里填写 key，保存在钥匙串中。没有保存 key 时，App 会读取环境变量 `OPENAI_API_KEY`、`DEEPSEEK_API_KEY` 和 `INCEPTION_API_KEY`。
+在 App 的「设置」里填写 key，保存在钥匙串中。没有保存 key 时，App 会读取环境变量 `OPENAI_API_KEY` 和 `DEEPSEEK_API_KEY`。
 
 | 服务商 | 用途 | 获取 key |
 |---|---|---|
 | OpenAI | 必需。实时语音、转写、朗读，以及默认的文本处理 | [platform.openai.com/api-keys](https://platform.openai.com/api-keys) |
 | DeepSeek | 可选。Non-Realtime 线路的文本处理（`deepseek-flash`） | [platform.deepseek.com/api_keys](https://platform.deepseek.com/api_keys) |
-| Inception | 可选。Non-Realtime 线路的文本处理（`mercury-3`） | [platform.inceptionlabs.ai](https://platform.inceptionlabs.ai/dashboard/api-keys) |
-
-Inception 的 Mercury API 只开放到 2026 年 12 月 28 日，Inception 选项现已无法使用。
 
 **服务商会按用量向你收费。** 开始使用前，先在服务商那里设好消费上限，并查看 [OpenAI 价格](https://developers.openai.com/api/docs/pricing)和 [Realtime 费用说明](https://developers.openai.com/api/docs/guides/realtime-costs)。影响费用的几点：
 
@@ -122,7 +119,7 @@ Inception 的 Mercury API 只开放到 2026 年 12 月 28 日，Inception 选项
 ## 已知限制
 
 - 断线后不会自动重连。
-- WebRTC 模式下不能保存或回放 AI 语音。需要回放请用 WebSocket。
+- WebRTC 模式下，除影子跟读外，不能保存或回放 AI 语音。需要回放请用 WebSocket。
 - Realtime Translate 是单向翻译，也不能选择音色。
 - iPhone 和 iPad 上，App 在后台时不会继续实时翻译。
 - 发给 AI 模型的内置提示词跟随界面语言（中文或英文）。英文提示词用 `gpt-realtime-2.1-mini` 和 `gpt-6-luna` 测试过，其他模型还没有测试。Realtime 线路的提示词可以在「Prompt 管理器」里换成自己的。

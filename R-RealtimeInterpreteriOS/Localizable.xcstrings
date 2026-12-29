@@ -839,12 +839,12 @@
         }
       }
     },
-    "Each provider has its own levels. gpt-6-luna and deepseek-flash can skip reasoning, and the lowest level for mercury-3 is instant. Higher levels are slower and set aside extra reasoning tokens on top of the reply length." : {
+    "Each provider has its own levels. gpt-6-luna and deepseek-flash can both skip reasoning. Higher levels are slower and set aside extra reasoning tokens on top of the reply length." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "各家档位不通用。gpt-6-luna 和 deepseek-flash 可以不思考，mercury-3 最低是 instant。档位越高越慢，回答长度之外会多预留推理 token。"
+            "value" : "各家档位不通用。gpt-6-luna 和 deepseek-flash 都可以不思考。档位越高越慢，回答长度之外会多预留推理 token。"
           }
         }
       }

@@ -65,7 +65,7 @@ public class ConversationPracticeViewModel: BaseRealtimeViewModel {
         syncRecordedConnectionMode(existingSession?.connectionMode)
         if let existingSession {
             messages = existingSession.messages?.sorted { $0.timestamp < $1.timestamp } ?? []
-            messageSnapshots = messages.map(MessageBubbleSnapshot.init)
+            messageSnapshots = messages.map { MessageBubbleSnapshot(message: $0) }
         }
     }
 

@@ -25,7 +25,6 @@ public final class AppSettings: ObservableObject {
     @AppStorage("settings.textProvider.v2") private var textFallbackProviderRaw: String = AIProvider.openAI.rawValue
     @AppStorage("settings.textReasoning.openai") private var openAITextReasoningRaw: String = AIProvider.openAI.defaultTextReasoningLevel.rawValue
     @AppStorage("settings.textReasoning.deepseek") private var deepSeekTextReasoningRaw: String = AIProvider.deepSeek.defaultTextReasoningLevel.rawValue
-    @AppStorage("settings.textReasoning.inception") private var inceptionTextReasoningRaw: String = AIProvider.inception.defaultTextReasoningLevel.rawValue
     @Published public private(set) var routeRevision: Int = 0
 
     public var qualityMode: QualityMode {
@@ -292,7 +291,7 @@ public final class AppSettings: ObservableObject {
     }
 
     public var textFallbackProviderChain: [AIProvider] {
-        fallbackChain(startingWith: textFallbackProvider, canonical: [.openAI, .deepSeek, .inception])
+        fallbackChain(startingWith: textFallbackProvider, canonical: [.openAI, .deepSeek])
     }
 
     public var textFallbackDescription: String {
@@ -305,8 +304,6 @@ public final class AppSettings: ObservableObject {
         switch provider {
         case .deepSeek:
             return .deepSeekFlash
-        case .inception:
-            return .mercury3
         case .openAI:
             return .gpt6Luna
         }
@@ -318,7 +315,6 @@ public final class AppSettings: ObservableObject {
         switch provider {
         case .openAI: raw = openAITextReasoningRaw
         case .deepSeek: raw = deepSeekTextReasoningRaw
-        case .inception: raw = inceptionTextReasoningRaw
         }
         guard let level = TextReasoningLevel(rawValue: raw), provider.textReasoningLevels.contains(level) else {
             return provider.defaultTextReasoningLevel
@@ -331,7 +327,6 @@ public final class AppSettings: ObservableObject {
         switch provider {
         case .openAI: openAITextReasoningRaw = level.rawValue
         case .deepSeek: deepSeekTextReasoningRaw = level.rawValue
-        case .inception: inceptionTextReasoningRaw = level.rawValue
         }
         objectWillChange.send()
     }

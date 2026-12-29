@@ -51,7 +51,8 @@ public final class NonRealtimePipelineService {
         pcm16Audio: Data,
         settings: AppSettings,
         systemPrompt: String,
-        history: [ChatMessage] = []
+        history: [ChatMessage] = [],
+        spokenText: (String) -> String?
     ) async throws -> Result {
         guard !pcm16Audio.isEmpty else {
             throw NonRealtimePipelineError.emptyAudio
@@ -76,10 +77,21 @@ public final class NonRealtimePipelineService {
             throw NonRealtimePipelineError.emptyResponse
         }
 
+        guard let spokenText = spokenText(responseText) else {
+            return Result(
+                transcript: transcript,
+                responseText: responseText,
+                speechData: nil,
+                speechAssetId: nil,
+                speechFailure: nil
+            )
+        }
+
         do {
             let speech = try await OpenAITTSService.shared.cachedSpeech(
-                input: responseText,
-                voice: settings.selectedVoice
+                input: spokenText,
+                voice: settings.selectedVoice,
+                speed: settings.speechSpeed
             )
             return Result(
                 transcript: transcript,
@@ -285,8 +297,7 @@ public final class NonRealtimePipelineService {
                 temperature: usesMaxCompletionTokens ? nil : 0.7,
                 maxTokens: usesMaxCompletionTokens ? nil : completionBudget,
                 maxCompletionTokens: usesMaxCompletionTokens ? completionBudget : nil,
-                // 档位由设置决定，见 `AIProvider.textReasoningLevels`；mercury-3 temperature 只接受 0.5–1.0，
-                // deepseek-flash 思考模式下忽略 temperature
+                // 档位由设置决定，见 `AIProvider.textReasoningLevels`；deepseek-flash 思考模式下忽略 temperature
                 reasoningEffort: reasoningEffort,
                 thinking: thinking
             )
@@ -320,8 +331,6 @@ public final class NonRealtimePipelineService {
         switch provider {
         case .deepSeek:
             return "https://api.deepseek.com/chat/completions"
-        case .inception:
-            return "https://api.inceptionlabs.ai/v1/chat/completions"
         case .openAI:
             return "https://api.openai.com/v1/chat/completions"
         }

@@ -111,18 +111,21 @@ public enum PromptType: String, CaseIterable, Identifiable, Sendable {
 
             1. When the user sends `TASK:GENERATE_PROMPT`:
             - Create one short sentence in the target language that suits shadowing, 6-14 words long or the equivalent.
-            - The sentence should be natural, conversational, useful in real life and of medium difficulty.
-            - The text output must be single-line JSON: {"prompt":"<sentence to shadow, in the target language>","translation":"<explanation or translation in the source language>"}
-            - In speech, read only the content of prompt. Do not read out the JSON, the field names, translation or any explanation.
+            - The sentence should be natural, conversational, useful in real life and of medium difficulty, and different from the earlier ones.
+            - Output exactly these two lines:
+            PROMPT: <sentence to shadow, in the target language>
+            TRANSLATION: <translation in the source language>
 
-            2. When the user sends `TASK:EVALUATE_SHADOW` with a `PROMPT:`:
-            - Judge how close the user's shadowing just now was to PROMPT.
-            - The text output must be single-line JSON: {"heard":"<what you heard the user say>","feedback":"<one short sentence of feedback in the target or source language>","score":<a number from 0 to 100>}
-            - In speech, read only the content of feedback. Do not read out the JSON, the field names, heard, score or any explanation.
+            2. When you receive the user's shadowing speech, with or without `TASK:EVALUATE_SHADOW`:
+            - Judge how close the speech is to the `PROMPT:` that comes with the task. If none comes with it, compare with the last sentence you created.
+            - Output exactly these three lines:
+            HEARD: <what you heard the user say>
+            FEEDBACK: <one short sentence of feedback in the target or source language>
+            SCORE: <a number from 0 to 100>
 
             General limits:
-            - **Never** output Markdown code blocks.
-            - The JSON must be machine-readable; do not add any text before or after it.
+            - Start every line with its label exactly as written above, in capital letters and in English.
+            - **Never** output JSON or Markdown, and do not add any text before or after these lines.
             - Apart from these two tasks, do not chat.
             """
         }
@@ -200,22 +203,25 @@ public enum PromptType: String, CaseIterable, Identifiable, Sendable {
             源语言：{sourceLanguage}
             目标语言：{targetLanguage}
 
-            你只处理下面两类任务指令：
+            你只处理下面两类任务：
 
             1. 当用户发送 `TASK:GENERATE_PROMPT`：
             - 生成一句适合跟读的目标语言短句，长度控制在 6-14 个词或等量长度。
-            - 句子应自然、口语化、有实用场景，难度适中。
-            - 文本输出必须是单行 JSON：{"prompt":"<目标语言跟读句>","translation":"<源语言解释或翻译>"}
-            - 语音只朗读 prompt 的内容，不要朗读 JSON、字段名、translation 或任何说明。
+            - 句子应自然、口语化、有实用场景，难度适中，不要和前面的句子重复。
+            - 只输出下面两行：
+            PROMPT: <目标语言跟读句>
+            TRANSLATION: <源语言翻译>
 
-            2. 当用户发送 `TASK:EVALUATE_SHADOW` 并附带 `PROMPT:`：
-            - 根据用户刚才的跟读语音，评估其与 PROMPT 的接近程度。
-            - 文本输出必须是单行 JSON：{"heard":"<你听到的用户跟读内容>","feedback":"<目标语言或源语言的一句简短反馈>","score":<0到100的数字>}
-            - 语音只朗读 feedback 的内容，不要朗读 JSON、字段名、heard、score 或任何说明。
+            2. 当收到用户的跟读语音（不论有没有附带 `TASK:EVALUATE_SHADOW`）：
+            - 评估语音与任务里 `PROMPT:` 的接近程度；没有附带时，与你最近生成的那一句比较。
+            - 只输出下面三行：
+            HEARD: <你听到的用户跟读内容>
+            FEEDBACK: <目标语言或源语言的一句简短反馈>
+            SCORE: <0到100的数字>
 
             通用限制：
-            - **绝对禁止**输出 Markdown 代码块。
-            - JSON 必须可被机器解析，不要在 JSON 前后添加额外文字。
+            - 每行都以上面的英文大写标签开头，标签照原样写。
+            - **绝对禁止**输出 JSON 或 Markdown，也不要在这几行前后添加任何文字。
             - 除了上述两个任务，不要自由聊天。
             """
         }

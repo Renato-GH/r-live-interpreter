@@ -133,7 +133,6 @@ public enum SupportedModel: String, CaseIterable, Identifiable, Sendable {
     // Text Models (用于非实时场景)
     case gpt6Luna = "gpt-6-luna"
     case deepSeekFlash = "deepseek-flash"
-    case mercury3 = "mercury-3"
 
     public var id: String { rawValue }
 
@@ -144,7 +143,6 @@ public enum SupportedModel: String, CaseIterable, Identifiable, Sendable {
         case .realtimeTranslate: return "Realtime Translate"
         case .gpt6Luna: return "GPT-6 Luna"
         case .deepSeekFlash: return "DeepSeek Flash"
-        case .mercury3: return "Mercury 3"
         }
     }
 
@@ -152,7 +150,7 @@ public enum SupportedModel: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .realtime21Mini, .realtime21, .realtimeTranslate:
             return .realtime
-        case .gpt6Luna, .deepSeekFlash, .mercury3:
+        case .gpt6Luna, .deepSeekFlash:
             return .text
         }
     }
@@ -266,7 +264,6 @@ public enum AppRoute: String, CaseIterable, Identifiable, Sendable {
 public enum AIProvider: String, CaseIterable, Identifiable, Sendable {
     case openAI = "openai"
     case deepSeek = "deepseek"
-    case inception = "inception"
 
     public var id: String { rawValue }
 
@@ -274,7 +271,6 @@ public enum AIProvider: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .openAI: return "OpenAI"
         case .deepSeek: return "DeepSeek"
-        case .inception: return "Inception"
         }
     }
 
@@ -282,7 +278,6 @@ public enum AIProvider: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .openAI: return "openai.api_key"
         case .deepSeek: return "deepseek.api_key"
-        case .inception: return "inception.api_key"
         }
     }
 
@@ -290,7 +285,6 @@ public enum AIProvider: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .openAI: return "OPENAI_API_KEY"
         case .deepSeek: return "DEEPSEEK_API_KEY"
-        case .inception: return "INCEPTION_API_KEY"
         }
     }
 
@@ -300,8 +294,6 @@ public enum AIProvider: String, CaseIterable, Identifiable, Sendable {
             return String(localized: "Live speech, transcription, reading aloud and default Non-Realtime text (gpt-6-luna)", bundle: .module)
         case .deepSeek:
             return String(localized: "Backup for Non-Realtime text: deepseek-flash", bundle: .module)
-        case .inception:
-            return String(localized: "Backup for Non-Realtime text: mercury-3", bundle: .module)
         }
     }
 
@@ -309,15 +301,13 @@ public enum AIProvider: String, CaseIterable, Identifiable, Sendable {
         self == .openAI
     }
 
-    /// 非实时文本推理可选档位，三家不通用（2026-10-20 按官方文档核实）：
+    /// 非实时文本推理可选档位，两家不通用（2026-10-20 按官方文档核实）：
     /// - gpt-6-luna：`reasoning_effort` none / low / medium（官方默认）/ high / xhigh / max，none 即不思考
     /// - deepseek-flash：`thinking` 开关（官方默认开）+ `reasoning_effort` low / high（官方默认）/ max
-    /// - mercury-3：`reasoning_effort` instant / low（官方默认）/ medium / high，不能关闭思考
     public var textReasoningLevels: [TextReasoningLevel] {
         switch self {
         case .openAI: return [.off, .low, .medium, .high, .xhigh, .max]
         case .deepSeek: return [.off, .low, .high, .max]
-        case .inception: return [.instant, .low, .medium, .high]
         }
     }
 
@@ -326,7 +316,6 @@ public enum AIProvider: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .openAI: return .low
         case .deepSeek: return .off
-        case .inception: return .low
         }
     }
 }
@@ -336,7 +325,6 @@ public enum AIProvider: String, CaseIterable, Identifiable, Sendable {
 public enum TextReasoningLevel: String, CaseIterable, Identifiable, Sendable {
     /// 不思考：OpenAI 发 `reasoning_effort: none`，DeepSeek 发 `thinking.type: disabled`
     case off
-    case instant
     case low
     case medium
     case high
@@ -352,7 +340,7 @@ public enum TextReasoningLevel: String, CaseIterable, Identifiable, Sendable {
     /// 推理 token 计入 completion 预算，档位越高预留越多，避免正文被挤空
     public var reasoningTokenReserve: Int {
         switch self {
-        case .off, .instant, .low: return 2048
+        case .off, .low: return 2048
         case .medium: return 4096
         case .high: return 8192
         case .xhigh, .max: return 16384

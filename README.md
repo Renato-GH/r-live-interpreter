@@ -27,7 +27,7 @@ The Xcode project, targets and app keep their original name, RealtimeInterpreter
 **Also included**
 
 - Eight languages: Chinese, English, Italian, Japanese, Korean, Spanish, French and German
-- WebRTC (default, lower latency) or WebSocket (AI audio can be saved and replayed)
+- WebRTC (default, lower latency) or WebSocket (AI audio can be saved and replayed). Shadowing audio can be replayed with either
 - Automatic speech detection or hold-to-talk
 - Ten voices and adjustable speech speed
 - Adjustable message text size on Mac
@@ -73,15 +73,12 @@ With a free Apple Account, provisioning profiles expire after 7 days, and then y
 
 ## API keys and cost
 
-Enter keys in the app under **Settings**. They are stored in the Keychain. The app also reads the environment variables `OPENAI_API_KEY`, `DEEPSEEK_API_KEY` and `INCEPTION_API_KEY` when no key is saved.
+Enter keys in the app under **Settings**. They are stored in the Keychain. The app also reads the environment variables `OPENAI_API_KEY` and `DEEPSEEK_API_KEY` when no key is saved.
 
 | Provider | Needed for | Get a key |
 |---|---|---|
 | OpenAI | Required. Live speech, transcription, reading aloud, and default text processing | [platform.openai.com/api-keys](https://platform.openai.com/api-keys) |
 | DeepSeek | Optional. Text step of the Non-Realtime route (`deepseek-flash`) | [platform.deepseek.com/api_keys](https://platform.deepseek.com/api_keys) |
-| Inception | Optional. Text step of the Non-Realtime route (`mercury-3`) | [platform.inceptionlabs.ai](https://platform.inceptionlabs.ai/dashboard/api-keys) |
-
-Inception shut down its Mercury API after December 28, 2026, so the Inception option no longer works.
 
 **The providers charge you for usage.** Set a spending limit with them before you start. Check [OpenAI's prices](https://developers.openai.com/api/docs/pricing) and [Realtime cost guide](https://developers.openai.com/api/docs/guides/realtime-costs). Some things that affect cost:
 
@@ -122,7 +119,7 @@ If you distribute this app or offer it to others, check the rules that apply to 
 ## Known limitations
 
 - The app does not reconnect automatically after a dropped connection.
-- In WebRTC mode, AI audio cannot be saved or replayed. Use WebSocket if you want replay.
+- In WebRTC mode, AI audio cannot be saved or replayed, except in shadowing. Use WebSocket if you want replay.
 - Realtime Translate is one-way, and you cannot choose its voice.
 - Live translation does not continue in the background on iPhone and iPad.
 - The built-in prompts sent to the AI models follow the interface language (Chinese or English). The English prompts have been tested with `gpt-realtime-2.1-mini` and `gpt-6-luna`, but not with the other models yet. For the Realtime route, you can replace them in the Prompt Manager.

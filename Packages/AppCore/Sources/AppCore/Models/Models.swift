@@ -89,6 +89,13 @@ public enum SessionMode: Equatable, Sendable {
     case freeTalk
     case roleplay
     case shadowing
+
+    /// 会话的 `output_modalities`（text 和 audio 不能同时要）。
+    /// 语音输出时的文字只是所念内容的字幕，没法「文字给全、只念其中一句」，
+    /// 所以跟读只收文字，要念的那一句另外合成
+    var outputModalities: [String] {
+        self == .shadowing ? ["text"] : ["audio"]
+    }
 }
 
 // MARK: - Quality Mode (inline definition for SwiftData)
@@ -342,6 +349,13 @@ public final class PracticeSession {
         guard let messages = messages, !messages.isEmpty else { return false }
 
         return true
+    }
+}
+
+extension PracticeSession {
+    /// AI 语音是否走 WebRTC 远端音轨（没有缓存、也不补合成）。跟读的语音都是单独合成的，不算
+    public func isWebRTCRecording(fallback: ConnectionMode) -> Bool {
+        type != .shadowing && ConnectionMode.isWebRTCRecording(connectionMode, fallback: fallback)
     }
 }
 

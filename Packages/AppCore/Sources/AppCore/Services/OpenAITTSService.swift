@@ -51,9 +51,12 @@ public final class OpenAITTSService {
     public static func cacheId(
         input: String,
         model: TTSModel,
-        voice: VoiceOption
+        voice: VoiceOption,
+        speed: Double
     ) -> String {
-        let key = "tts:v3:realtime:pcm:24000:\(model.rawValue):\(voice.rawValue):\(input)"
+        // 1.0 倍不写进 key，以前合成的缓存继续有效
+        let speedKey = speed == 1 ? "" : ":speed=\(speed)"
+        let key = "tts:v3:realtime:pcm:24000:\(model.rawValue):\(voice.rawValue)\(speedKey):\(input)"
         let digest = SHA256.hash(data: Data(key.utf8))
         let hex = digest.map { String(format: "%02x", $0) }.joined()
         return "tts_\(hex)"
@@ -63,16 +66,18 @@ public final class OpenAITTSService {
     public func cachedSpeech(
         input: String,
         voice: VoiceOption,
+        speed: Double,
         assetStore: AudioAssetStore = .shared
     ) async throws -> (data: Data, assetId: String?) {
-        let key = "\(voice.rawValue)|\(input)"
+        let speed = roundedToHundredths(speed)
+        let key = "\(voice.rawValue)|\(speed)|\(input)"
         if let existing = inFlight[key] {
             logInfo("[OpenAITTSService] Joining in-flight synthesis chars=\(input.count)")
             return try await existing.value
         }
 
         let task = Task { @MainActor in
-            try await self.synthesizeWithFallback(input: input, voice: voice, assetStore: assetStore)
+            try await self.synthesizeWithFallback(input: input, voice: voice, speed: speed, assetStore: assetStore)
         }
         inFlight[key] = task
         defer { inFlight[key] = nil }
@@ -82,10 +87,11 @@ public final class OpenAITTSService {
     private func synthesizeWithFallback(
         input: String,
         voice: VoiceOption,
+        speed: Double,
         assetStore: AudioAssetStore
     ) async throws -> (data: Data, assetId: String?) {
         for model in TTSModel.fallbackChain {
-            let cacheId = Self.cacheId(input: input, model: model, voice: voice)
+            let cacheId = Self.cacheId(input: input, model: model, voice: voice, speed: speed)
             if let cached = await assetStore.load(cacheId) {
                 return (cached, cacheId)
             }
@@ -96,11 +102,11 @@ public final class OpenAITTSService {
             let startedAt = Date()
             do {
                 logInfo("[OpenAITTSService] TTS start model=\(model.rawValue) voice=\(voice.rawValue) chars=\(input.count) fallbackAttempt=\(index > 0)")
-                let audioData = try await createSpeech(input: input, model: model, voice: voice)
+                let audioData = try await createSpeech(input: input, model: model, voice: voice, speed: speed)
                 let elapsed = String(format: "%.2fs", Date().timeIntervalSince(startedAt))
                 // 磁盘写失败时不得返回 cacheId：调用方会把它持久化到 Message，
                 // 之后按 id 加载恒为 nil，触发重复合成计费。当次播放用内联 data 不受影响
-                let cacheId = Self.cacheId(input: input, model: model, voice: voice)
+                let cacheId = Self.cacheId(input: input, model: model, voice: voice, speed: speed)
                 let savedId = await assetStore.save(audioData, id: cacheId)
                 if savedId == nil {
                     logWarning("[OpenAITTSService] Cache save failed for \(cacheId), playback uses inline data without asset id")
@@ -122,7 +128,8 @@ public final class OpenAITTSService {
     private func createSpeech(
         input: String,
         model: TTSModel,
-        voice: VoiceOption
+        voice: VoiceOption,
+        speed: Double
     ) async throws -> Data {
         let apiKey = APIConfig.apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !apiKey.isEmpty else {
@@ -149,7 +156,9 @@ public final class OpenAITTSService {
                     "input": ["turn_detection": NSNull()],
                     "output": [
                         "format": ["type": "audio/pcm", "rate": Int(AudioConfig.outputSampleRate)],
-                        "voice": voice.rawValue
+                        "voice": voice.rawValue,
+                        // 直接放 Double，JSONSerialization 会把 0.8 编成 0.80000000000000004
+                        "speed": NSDecimalNumber(string: String(format: "%.2f", speed))
                     ]
                 ]
             ]

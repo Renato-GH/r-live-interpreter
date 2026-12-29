@@ -328,7 +328,7 @@ private struct PracticeSessionDetailView: View {
 
     /// 录制时的连接模式；旧记录没有该字段时退回当前设置
     private var isWebRTCRecording: Bool {
-        ConnectionMode.isWebRTCRecording(session?.connectionMode, fallback: settings.connectionMode)
+        session?.isWebRTCRecording(fallback: settings.connectionMode) ?? false
     }
 }
 

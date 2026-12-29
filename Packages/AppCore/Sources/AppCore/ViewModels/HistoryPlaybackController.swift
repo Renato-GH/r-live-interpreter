@@ -232,7 +232,7 @@ public final class HistoryPlaybackController: ObservableObject {
         isWebRTCRecording: Bool,
         settings: AppSettings
     ) async -> Data? {
-        let text = Self.playbackText(for: snapshot).trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = snapshot.speechText
         guard !text.isEmpty else { return nil }
         guard !(isWebRTCRecording && !snapshot.isUser) else {
             logInfo("[\(logScope)] TTS skipped: WebRTC 会话的 AI 消息无缓存音频")
@@ -242,7 +242,8 @@ public final class HistoryPlaybackController: ObservableObject {
         do {
             let speech = try await OpenAITTSService.shared.cachedSpeech(
                 input: text,
-                voice: settings.selectedVoice
+                voice: settings.selectedVoice,
+                speed: settings.speechSpeed
             )
             return speech.data
         } catch {
@@ -250,14 +251,6 @@ public final class HistoryPlaybackController: ObservableObject {
             synthesisFailedId = snapshot.id
             return nil
         }
-    }
-
-    private static func playbackText(for snapshot: MessageBubbleSnapshot) -> String {
-        if let translated = snapshot.translatedText,
-           !translated.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            return translated
-        }
-        return snapshot.originalText
     }
 
     /// 通知进行中的实时会话停掉自己的回放并关麦，避免回放声音被录进会话
