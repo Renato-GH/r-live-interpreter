@@ -114,7 +114,6 @@ private struct ShadowingScreen: View {
             promptArea
             messageList
             Spacer()
-            scoreArea
             if !viewModel.isConnected {
                 SessionControlBar(
                     isConnected: false,
@@ -168,7 +167,7 @@ private struct ShadowingScreen: View {
 
         return VStack(spacing: AppSpacing.md) {
             RecordingWaveformView()
-                .frame(height: 60)
+                .frame(height: 50)
                 .opacity(viewModel.vadState == .speaking ? 1 : 0.3)
 
             Text(promptText)
@@ -204,11 +203,12 @@ private struct ShadowingScreen: View {
             }
 
             HStack(spacing: AppSpacing.sm) {
-                Button("Listen") {
+                Button(isPromptPlaying ? "Stop" : "Listen") {
                     guard let promptSnapshot else { return }
                     Task { await viewModel.playSnapshot(promptSnapshot) }
                 }
                 .buttonStyle(.borderedProminent)
+                .disabled(promptSnapshot == nil)
 
                 Button("Next Sentence") {
                     Task { await viewModel.generatePrompt() }
@@ -217,10 +217,17 @@ private struct ShadowingScreen: View {
             }
         }
         .padding(AppSpacing.lg)
+        .frame(maxWidth: .infinity)
+        .overlay(alignment: .topTrailing) { scoreBadge }
         .background(.ultraThinMaterial)
         .clipShape(RoundedRectangle(cornerRadius: AppCornerRadius.card))
         .padding(.horizontal, AppSpacing.lg)
         .padding(.top, AppSpacing.md)
+    }
+
+    private var isPromptPlaying: Bool {
+        guard let promptId = viewModel.promptSnapshot?.id else { return false }
+        return viewModel.activePlaybackMessageId == promptId && viewModel.activePlaybackIsPlaying
     }
 
     private var messageList: some View {
@@ -255,33 +262,32 @@ private struct ShadowingScreen: View {
         }
     }
 
-    private var scoreArea: some View {
-        Group {
-            if let score = viewModel.pronunciationScore {
-                VStack(spacing: AppSpacing.sm) {
-                    Text("Similarity")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
+    /// 评分放在例句卡片右上角：放在麦克风上方会占掉小屏幕上大半的消息列表
+    @ViewBuilder
+    private var scoreBadge: some View {
+        if let score = viewModel.pronunciationScore {
+            VStack(spacing: AppSpacing.xs) {
+                ZStack {
+                    Circle()
+                        .stroke(scoreColor(score).opacity(0.2), lineWidth: 5)
 
-                    ZStack {
-                        Circle()
-                            .stroke(scoreColor(score).opacity(0.2), lineWidth: 12)
-                            .frame(width: 110, height: 110)
+                    Circle()
+                        .trim(from: 0, to: min(max(score, 0), 100) / 100)
+                        .stroke(scoreColor(score), style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .animation(.spring(response: 0.6, dampingFraction: 0.7), value: score)
 
-                        Circle()
-                            .trim(from: 0, to: min(max(score, 0), 100) / 100)
-                            .stroke(scoreColor(score), style: StrokeStyle(lineWidth: 12, lineCap: .round))
-                            .frame(width: 110, height: 110)
-                            .rotationEffect(.degrees(-90))
-                            .animation(.spring(response: 0.6, dampingFraction: 0.7), value: score)
-
-                        Text("\(Int(score))")
-                            .font(.system(size: 28, weight: .bold, design: .rounded))
-                            .foregroundStyle(scoreColor(score))
-                    }
+                    Text("\(Int(score))")
+                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                        .foregroundStyle(scoreColor(score))
                 }
-                .padding(.bottom, AppSpacing.sm)
+                .frame(width: 44, height: 44)
+
+                Text("Similarity")
+                    .font(.statusLabel2)
+                    .foregroundStyle(.secondary)
             }
+            .padding(AppSpacing.md)
         }
     }
 
