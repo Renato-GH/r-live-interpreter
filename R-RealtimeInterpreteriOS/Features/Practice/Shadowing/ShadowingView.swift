@@ -114,14 +114,13 @@ private struct ShadowingScreen: View {
             promptArea
             messageList
             Spacer()
-            if !viewModel.isConnected {
-                SessionControlBar(
-                    isConnected: false,
-                    isConnecting: viewModel.connectionState == .connecting || viewModel.connectionState == .reconnecting,
-                    onStart: { Task { await viewModel.connect() } },
-                    onEnd: {}
-                )
-            } else {
+            SessionControlBar(
+                isConnected: viewModel.isConnected,
+                isConnecting: viewModel.connectionState == .connecting || viewModel.connectionState == .reconnecting,
+                onStart: { Task { await viewModel.connect() } },
+                onEnd: { Task { await viewModel.endSession() } }
+            )
+            if viewModel.isConnected {
                 microphoneControl
             }
         }
