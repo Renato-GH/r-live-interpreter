@@ -1,0 +1,57 @@
+name: CI Build Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: xcode-27
+    timeout-minutes: 20
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Build (macOS)
+            scheme: R-RealtimeInterpreterMac
+            destination: generic/platform=macOS
+          - name: Build (iOS Simulator)
+            scheme: R-RealtimeInterpreteriOS
+            destination: generic/platform=iOS Simulator
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Select latest Xcode 27.x
+        run: |
+          XCODE_APP="$(./scripts/latest-xcode.sh 27)"
+          sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+
+      - name: Show environment
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version
+
+      - name: Build
+        run: |
+          xcodebuild build \
+            -project R_RealtimeInterpreter.xcodeproj \
+            -scheme ${{ matrix.scheme }} \
+            -destination '${{ matrix.destination }}' \
+            -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO \
+            COMPILER_INDEX_STORE_ENABLE=NO
