@@ -99,7 +99,6 @@ private struct ShadowingScreen: View {
             }
             promptArea
             messageList
-            scoreArea
 
             if !viewModel.isConnected {
                 SessionControlBar(
@@ -145,7 +144,7 @@ private struct ShadowingScreen: View {
                         )
                 }
             }
-            .frame(height: 60)
+            .frame(height: 40)
 
             Text(promptText)
                 .font(.title2.bold())
@@ -184,7 +183,8 @@ private struct ShadowingScreen: View {
                     title: promptButtonTitle(for: promptSnapshot),
                     systemImageName: promptButtonIcon(for: promptSnapshot),
                     fontSize: 14,
-                    foregroundColor: .alternateSelectedControlTextColor,
+                    foregroundColor: .white,
+                    isEnabled: promptSnapshot != nil,
                     action: {
                         guard let promptSnapshot else { return }
                         Task { @MainActor in
@@ -194,18 +194,7 @@ private struct ShadowingScreen: View {
                 )
                 .frame(width: 92, height: 32)
                 .background(promptSnapshot == nil ? Color.secondary.opacity(0.45) : Color.accentColor)
-                .overlay {
-                    HStack(spacing: 5) {
-                        Image(systemName: promptButtonIcon(for: promptSnapshot))
-                            .font(.system(size: 14, weight: .semibold))
-                        Text(promptButtonTitle(for: promptSnapshot))
-                            .font(.system(size: 14, weight: .semibold))
-                    }
-                    .foregroundStyle(.white)
-                    .allowsHitTesting(false)
-                }
                 .clipShape(RoundedRectangle(cornerRadius: AppCornerRadius.button))
-                .disabled(promptSnapshot == nil)
 
                 Button("Next Sentence") {
                     Task { await viewModel.generatePrompt() }
@@ -214,6 +203,8 @@ private struct ShadowingScreen: View {
             }
         }
         .padding(AppSpacing.lg)
+        .frame(maxWidth: .infinity)
+        .overlay(alignment: .topTrailing) { scoreBadge }
         .background(.ultraThinMaterial)
         .clipShape(RoundedRectangle(cornerRadius: AppCornerRadius.card))
         .padding(.horizontal, AppSpacing.lg)
@@ -284,33 +275,32 @@ private struct ShadowingScreen: View {
         .frame(minHeight: 0, maxHeight: .infinity) // 填充剩余空间，空间不足时可压缩
     }
 
-    private var scoreArea: some View {
-        Group {
-            if let score = viewModel.pronunciationScore {
-                VStack(spacing: AppSpacing.sm) {
-                    Text("Similarity")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
+    /// 评分放在例句卡片右上角：页面底部是浮动的麦克风按钮，放那里会被挡住
+    @ViewBuilder
+    private var scoreBadge: some View {
+        if let score = viewModel.pronunciationScore {
+            VStack(spacing: AppSpacing.xs) {
+                ZStack {
+                    Circle()
+                        .stroke(scoreColor(score).opacity(0.2), lineWidth: 5)
 
-                    ZStack {
-                        Circle()
-                            .stroke(scoreColor(score).opacity(0.2), lineWidth: 12)
-                            .frame(width: 110, height: 110)
+                    Circle()
+                        .trim(from: 0, to: min(max(score, 0), 100) / 100)
+                        .stroke(scoreColor(score), style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .animation(.spring(response: 0.6, dampingFraction: 0.7), value: score)
 
-                        Circle()
-                            .trim(from: 0, to: min(max(score, 0), 100) / 100)
-                            .stroke(scoreColor(score), style: StrokeStyle(lineWidth: 12, lineCap: .round))
-                            .frame(width: 110, height: 110)
-                            .rotationEffect(.degrees(-90))
-                            .animation(.spring(response: 0.6, dampingFraction: 0.7), value: score)
-
-                        Text("\(Int(score))")
-                            .font(.system(size: 28, weight: .bold, design: .rounded))
-                            .foregroundStyle(scoreColor(score))
-                    }
+                    Text("\(Int(score))")
+                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                        .foregroundStyle(scoreColor(score))
                 }
-                .padding(.bottom, AppSpacing.sm)
+                .frame(width: 44, height: 44)
+
+                Text("Similarity")
+                    .font(.statusLabel2)
+                    .foregroundStyle(.secondary)
             }
+            .padding(AppSpacing.md)
         }
     }
 
