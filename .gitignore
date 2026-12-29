@@ -43,3 +43,7 @@ temp/
 .claude/
 
 *.bak
+
+# 自己的签名设置和默认值
+Local.xcconfig
+LocalDefaults.json

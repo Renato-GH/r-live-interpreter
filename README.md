@@ -46,7 +46,13 @@ The Xcode project, targets and app keep their original name, RealtimeInterpreter
 
 1. Clone the repository and open `R_RealtimeInterpreter.xcodeproj`.
 2. Wait for Xcode to download the WebRTC package. This project uses [stasel/WebRTC](https://github.com/stasel/WebRTC) 159.0.0. `Package.resolved` is not committed.
-3. For the `R-RealtimeInterpreteriOS` and `R-RealtimeInterpreterMac` targets, open **Signing & Capabilities**, choose your own team, and change the bundle identifier to one of your own.
+3. Create `Local.xcconfig` next to `Config.xcconfig` with your own team and bundle ID. Git ignores this file. The Mac app adds `Mac` to the bundle ID.
+
+   ```
+   DEVELOPMENT_TEAM = YOUR_TEAM_ID
+   APP_BUNDLE_ID = com.yourname.R-RealtimeInterpreter
+   ```
+
 4. Choose the `R-RealtimeInterpreteriOS` or `R-RealtimeInterpreterMac` scheme and run it.
 
 To check that both apps compile without signing:
@@ -57,7 +63,7 @@ To check that both apps compile without signing:
 
 The script quits a running copy of the Mac app first, then builds for macOS and the iOS Simulator.
 
-To build and install on a paired iPhone from the command line, after setting your team in Xcode:
+To build and install on a paired iPhone from the command line, after setting your team in `Local.xcconfig`:
 
 ```bash
 IOS_DEVICE_UDID='<your device UDID>' ./scripts/deploy_ios.sh

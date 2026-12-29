@@ -2,7 +2,7 @@ import Foundation
 import Security
 
 public enum KeychainStore {
-    private static let service = "io.github.renato-gh.R-RealtimeInterpreter"
+    private static let service = LocalDefaults.shared.keychainService ?? "io.github.renato-gh.R-RealtimeInterpreter"
 
     @MainActor
     public static func readString(account: String) -> String? {

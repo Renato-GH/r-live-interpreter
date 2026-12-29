@@ -46,7 +46,13 @@ Xcode 工程、target 和 App 仍沿用原名 RealtimeInterpreter。
 
 1. 克隆仓库，打开 `R_RealtimeInterpreter.xcodeproj`。
 2. 等 Xcode 下载 WebRTC 包。本项目使用 [stasel/WebRTC](https://github.com/stasel/WebRTC) 159.0.0。`Package.resolved` 没有入库。
-3. 在 `R-RealtimeInterpreteriOS` 和 `R-RealtimeInterpreterMac` 两个 target 的 **Signing & Capabilities** 里，选择你自己的 Team，并把 bundle ID 换成你自己的。
+3. 在 `Config.xcconfig` 旁边新建 `Local.xcconfig`，写上你自己的 Team 和 bundle ID（Git 会忽略这个文件）。Mac 版会在 bundle ID 后面加上 `Mac`。
+
+   ```
+   DEVELOPMENT_TEAM = 你的 Team ID
+   APP_BUNDLE_ID = com.yourname.R-RealtimeInterpreter
+   ```
+
 4. 选择 `R-RealtimeInterpreteriOS` 或 `R-RealtimeInterpreterMac` scheme，然后运行。
 
 不签名，只检查两端能否编译：
@@ -57,7 +63,7 @@ Xcode 工程、target 和 App 仍沿用原名 RealtimeInterpreter。
 
 脚本会先退出正在运行的 Mac 版 App，再构建 macOS 版和 iOS 模拟器版。
 
-在 Xcode 里设好 Team 后，可以用命令行构建并安装到已配对的 iPhone：
+在 `Local.xcconfig` 里设好 Team 后，可以用命令行构建并安装到已配对的 iPhone：
 
 ```bash
 IOS_DEVICE_UDID='<你的设备 UDID>' ./scripts/deploy_ios.sh

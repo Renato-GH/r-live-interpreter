@@ -1,0 +1,6 @@
+// 签名和标识。用自己的值：在旁边新建 Local.xcconfig 覆盖，不用改工程文件。
+// iOS 版用 APP_BUNDLE_ID，Mac 版在后面加 Mac。
+APP_BUNDLE_ID = io.github.renato-gh.R-RealtimeInterpreter
+DEVELOPMENT_TEAM =
+
+#include? "Local.xcconfig"

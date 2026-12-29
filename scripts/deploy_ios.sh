@@ -21,9 +21,11 @@ derived_data=build
 app="$derived_data/Build/Products/Debug-iphoneos/$scheme.app"
 
 if [[ ${1:-} != --install-only ]]; then
+    # 构建号 = commit 数，能看出装的是哪个提交
     xcodebuild build -project R_RealtimeInterpreter.xcodeproj -scheme "$scheme" \
         -configuration Debug -destination "platform=iOS,id=$IOS_DEVICE_UDID" \
-        -derivedDataPath "$derived_data" -allowProvisioningUpdates -jobs 1 </dev/null
+        -derivedDataPath "$derived_data" -allowProvisioningUpdates -jobs 1 \
+        CURRENT_PROJECT_VERSION="$(git rev-list --count HEAD)" </dev/null
 fi
 
 expires=$(security cms -D -i "$app/embedded.mobileprovision" |
