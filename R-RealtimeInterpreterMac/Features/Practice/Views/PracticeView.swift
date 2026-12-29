@@ -64,7 +64,7 @@ struct PracticeView: View {
     var body: some View {
         VStack(spacing: 0) {
             // WebSocket 推荐横幅（仅在 WebRTC 模式下显示）
-            PracticeModeWebSocketBanner(style: .compact)
+            PracticeModeWebSocketBanner(style: .compact, isHidden: selectedMode == .shadowing)
 
             // 模式切换器 + 菜单
             modeSelector

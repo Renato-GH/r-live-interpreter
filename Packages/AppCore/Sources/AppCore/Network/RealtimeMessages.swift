@@ -7,10 +7,8 @@ public enum OutgoingMessage: Encodable {
     case audioAppend(AudioAppendMessage)  // WebRTC 不再手动发送音频，保留用于兼容性
     case audioCommit                      // WebRTC 自动处理，保留用于兼容性
     case audioClear                       // WebRTC 自动处理，保留用于兼容性
-    case conversationItemCreate(ConversationItemCreateMessage)
-    case conversationItemTruncate(ConversationItemTruncateMessage)
+    case conversationItemCreate(UserTextItem)
     case responseCreate(ResponseCreateMessage)
-    case responseCancel(ResponseCancelMessage)
     
 public    var eventType: String {
         switch self {
@@ -19,9 +17,7 @@ public    var eventType: String {
         case .audioCommit: return "input_audio_buffer.commit"
         case .audioClear: return "input_audio_buffer.clear"
         case .conversationItemCreate: return "conversation.item.create"
-        case .conversationItemTruncate: return "conversation.item.truncate"
         case .responseCreate: return "response.create"
-        case .responseCancel: return "response.cancel"
         }
     }
     
@@ -82,18 +78,12 @@ public    func encode(to encoder: Encoder) throws {
         case .conversationItemCreate(let message):
             try container.encode(message, forKey: .item)
             
-        case .conversationItemTruncate(let message):
-            try container.encode(message, forKey: .truncate)
-            
         case .responseCreate(let message):
             // GA API: response.create 直接编码 message 到 response 字段
             var responseContainer = container.nestedContainer(keyedBy: ResponseCodingKeys.self, forKey: .response)
             if let modalities = message.modalities {
                 try responseContainer.encode(modalities, forKey: .modalities)
             }
-            
-        case .responseCancel(let message):
-            try container.encode(message, forKey: .cancel)
         }
     }
     
@@ -102,9 +92,7 @@ public    func encode(to encoder: Encoder) throws {
         case session
         case audio
         case item
-        case truncate
         case response
-        case cancel
     }
     
     enum SessionCodingKeys: String, CodingKey {
@@ -470,30 +458,19 @@ public struct AudioAppendMessage: Encodable {
 }
 
 // MARK: - Conversation Item Create
-public struct ConversationItemCreateMessage: Encodable {
-    let item: ConversationItem
-    
-    enum CodingKeys: String, CodingKey {
-        case item
+/// 用户的一条文字消息。不带 id / status：由服务端生成，格式与 WebSocket 线路一致
+public struct UserTextItem: Encodable {
+    struct Content: Encodable {
+        let type = "input_text"
+        let text: String
     }
-    
-public    func encode(to encoder: Encoder) throws {
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        let encodableItem = EncodableConversationItem(item)
-        try container.encode(encodableItem, forKey: .item)
-    }
-}
 
-// MARK: - Conversation Item Truncate
-public struct ConversationItemTruncateMessage: Encodable {
-    let itemId: String
-    let contentIndex: Int
-    let audioEndMs: Int
-    
-    enum CodingKeys: String, CodingKey {
-        case itemId
-        case contentIndex
-        case audioEndMs
+    let type = "message"
+    let role = "user"
+    let content: [Content]
+
+    public init(text: String) {
+        content = [Content(text: text)]
     }
 }
 
@@ -516,156 +493,6 @@ public    func encode(to encoder: Encoder) throws {
     enum CodingKeys: String, CodingKey {
         case modalities
     }
-}
-
-// MARK: - Response Cancel
-public struct ResponseCancelMessage: Encodable {
-public    init() {}
-    
-public    func encode(to encoder: Encoder) throws {
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode([String: String](), forKey: .cancel)
-    }
-    
-    enum CodingKeys: String, CodingKey {
-        case cancel
-    }
-}
-
-// MARK: - Conversation Item
-public enum ConversationItem {
-    case inputText(TextInputItem)
-    case inputAudio(AudioInputItem)
-    case systemText(SystemTextItem)
-    case outputText(OutputTextItem)
-    case outputAudio(OutputAudioItem)
-}
-
-// MARK: - Encodable Helpers
-public struct EncodableConversationItem: Encodable {
-    let type: String
-    let id: String
-    let status: String?
-    let content: [EncodableContent]
-    let role: String?
-
-public    init(_ item: ConversationItem) {
-        switch item {
-        case .inputText(let textItem):
-            // 条目级 type 必须是 "message"；"input_text" 是 content[].type 的值
-            type = "message"
-            id = textItem.id
-            status = textItem.status
-            content = textItem.content.map { EncodableContent($0) }
-            role = "user"
-
-        case .inputAudio(let audioItem):
-            type = "message"
-            id = audioItem.id
-            status = audioItem.status
-            content = audioItem.content.map { EncodableContent($0) }
-            role = "user"
-
-        case .systemText(let textItem):
-            type = "message"
-            id = textItem.id
-            status = nil
-            content = textItem.content.map { EncodableContent($0) }
-            role = "system"
-
-        case .outputText(let textItem):
-            type = "message"
-            id = textItem.id
-            status = textItem.status
-            content = textItem.content.map { EncodableContent($0) }
-            role = "assistant"
-
-        case .outputAudio(let audioItem):
-            type = "message"
-            id = audioItem.id
-            status = audioItem.status
-            content = audioItem.content.map { EncodableContent($0) }
-            role = "assistant"
-        }
-    }
-    
-    enum CodingKeys: String, CodingKey {
-        case type
-        case id
-        case status
-        case content
-        case role
-    }
-}
-
-public struct EncodableContent: Encodable {
-    let type: String
-    let text: String?
-    let transcript: String?
-    let audioData: String?
-    
-public    init(_ textContent: TextContent) {
-        self.type = textContent.type
-        self.text = textContent.text
-        self.transcript = nil
-        self.audioData = nil
-    }
-    
-public    init(_ audioContent: AudioContent) {
-        self.type = audioContent.type
-        self.text = nil
-        self.transcript = audioContent.transcript
-        self.audioData = audioContent.audioData
-    }
-}
-
-// MARK: - Text Content
-public struct TextContent {
-    let type: String
-    let text: String
-}
-
-// MARK: - Audio Content
-public struct AudioContent {
-    let type: String
-    let transcript: String?
-    let audioData: String?
-}
-
-// MARK: - Input Items
-public struct TextInputItem {
-    let id: String
-    let status: String?
-    let content: [TextContent]
-    
-public    init(text: String) {
-        self.id = UUID().uuidString
-        self.status = "completed"
-        self.content = [TextContent(type: "input_text", text: text)]
-    }
-}
-
-public struct AudioInputItem {
-    let id: String
-    let status: String?
-    let content: [AudioContent]
-}
-
-public struct SystemTextItem {
-    let id: String
-    let content: [TextContent]
-}
-
-public struct OutputTextItem {
-    let id: String
-    let status: String?
-    let content: [TextContent]
-}
-
-public struct OutputAudioItem {
-    let id: String
-    let status: String?
-    let content: [AudioContent]
 }
 
 // MARK: - Incoming Message

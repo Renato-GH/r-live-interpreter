@@ -901,9 +901,7 @@ public    enum ConnectionState: Equatable {
         case .webSocket:
             try await webSocketClient?.sendText(text)
         case .webRTC:
-            let message = OutgoingMessage.conversationItemCreate(
-                ConversationItemCreateMessage(item: .inputText(TextInputItem(text: text)))
-            )
+            let message = OutgoingMessage.conversationItemCreate(UserTextItem(text: text))
             let encoder = JSONEncoder()
             encoder.keyEncodingStrategy = .convertToSnakeCase
             let data = try encoder.encode(message)

@@ -72,14 +72,17 @@ public struct PracticeModeWebSocketBanner: View {
     @State private var isDismissed = false
 
     private let style: Style
+    /// 影子跟读的语音是单独合成的，WebRTC 下也能重听，不用提示
+    private let isHidden: Bool
 
-    public init(style: Style = .regular) {
+    public init(style: Style = .regular, isHidden: Bool = false) {
         self.style = style
+        self.isHidden = isHidden
     }
 
     public var body: some View {
         // 非实时线路不走 WebRTC，AI 音频照常缓存，不提示
-        if settings.isLiveWebRTCAudio && !isDismissed {
+        if settings.isLiveWebRTCAudio && !isHidden && !isDismissed {
             bannerContent
             .padding(style == .compact ? 10 : 12)
             .background(Color.warning.opacity(0.08))

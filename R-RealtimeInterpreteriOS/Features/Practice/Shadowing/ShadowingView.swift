@@ -174,12 +174,14 @@ private struct ShadowingScreen: View {
             Text(promptText)
                 .font(.title2.bold())
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true) // 屏幕较矮时不能把例句截断
 
             if let translationText, !translationText.isEmpty {
                 Text(translationText)
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             // 播放进度条（绑定 Base 的 activePlayback*）
